@@ -1,0 +1,90 @@
+# ---------------------------------------------------------------------------
+# Large VM / OS images — never commit these. GitHub rejects files over 100 MB
+# and soft-warns at 50 MB; a single Ubuntu ISO is ~6 GB.
+# ---------------------------------------------------------------------------
+# Ignore the *contents* (not the dirs themselves) so .gitkeep can survive.
+# Git cannot re-include a file whose parent directory is excluded, which is
+# why these are `VMs/*` and not `VMs/`.
+VMs/*
+ISOs/*
+!VMs/.gitkeep
+!ISOs/.gitkeep
+*.iso
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.vhd
+*.vhdx
+*.qcow2
+*.img
+*.box
+
+# VirtualBox runtime state
+*.vbox
+*.vbox-prev
+*.nvram
+*.sav
+Logs/
+
+# ---------------------------------------------------------------------------
+# Secrets and credentials. This is a security course, so treat this section as
+# load-bearing: a key or password committed to git stays in history even after
+# you delete the file, and rewriting published history is painful.
+# ---------------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+!*.pub.example
+.env
+.env.*
+*credentials*
+*secrets*
+.netrc
+
+# ---------------------------------------------------------------------------
+# Project-specific bulk artifacts
+# ---------------------------------------------------------------------------
+# Password cracking (P3) — wordlists are enormous, and cracked output is
+# effectively a pile of plaintext passwords.
+wordlists/
+rockyou*
+*.pot
+*.potfile
+john.log
+hashcat.potfile
+cracked*
+
+# Digital forensics (P5) — disk and memory images
+*.dd
+*.e01
+*.aff
+*.raw
+*.mem
+*.dmp
+
+# Packet captures — can contain credentials and session tokens
+*.pcap
+*.pcapng
+
+# ---------------------------------------------------------------------------
+# Tooling and OS cruft
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/

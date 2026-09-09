@@ -1,0 +1,44 @@
+# CLAUDE.md — CY2550 working rules
+
+Project-local rules for Claude Code in `<repo-root>`. Do not apply these to
+other projects.
+
+## Git commit discipline (standing rule)
+
+This drive is a private GitHub repo. Keep it continuously up to date with clean,
+descriptive history:
+
+1. **At every major milestone** within an assignment — a working exploit, a
+   passing checkpoint, a cracked hash set, a completed sub-task — stage the
+   relevant files and make a commit whose message names the assignment and what
+   was achieved.
+2. **When an assignment is finished in its entirety**, make a dedicated
+   completion commit that says so explicitly.
+3. Before starting work in a session, note which assignment/task is in progress
+   so commits are attributable.
+
+Commit message format:
+
+    P<N> <assignment name>: <what changed>
+
+    Examples:
+      P0 VM + GitHub setup: initialize course repo and drive structure
+      P3 Password cracking: crack first 5 MD5 hashes with john + rockyou
+      P3 Password cracking: COMPLETE — all hashes cracked, writeup submitted
+
+Use `main` as the branch. Never commit secrets, VM/OS images, wordlists, or
+capture files — `.gitignore` covers these, but double-check `git status`
+before committing in this security course.
+
+## AI usage on assignments
+
+Per the professor's in-class clarification (Fall 2026), the printed syllabus is
+outdated: AI **is** allowed to help with coursework, including writing code,
+provided it is not used *extensively* and you can explain your submitted work.
+What remains strictly banned is copying from other students. So: Claude may
+help write and debug assignment code here. Prioritize the user understanding
+the solution — practicals (30% of the grade) are proctored and test whether the
+techniques can be reproduced unaided.
+
+See `notes/syllabus.md` for the archived syllabus (the outdated AI clause is
+annotated inline).
