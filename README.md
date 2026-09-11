@@ -3,8 +3,20 @@
 Northeastern University · Prof. Sakib Miazi / Hsiao An (Justin) Wang
 Tue 11:45–1:25, Thu 2:50–4:30 · EXP 203
 
-This drive (E:, Crucial MX300 SSD, 489 GB) is dedicated to CY2550 work.
-It is a separate physical disk from the Windows OS drive (C:).
+On the primary desktop this lives on its own drive (E:, Crucial MX300 SSD,
+489 GB), physically separate from the Windows OS drive.
+
+## Start here on a new machine
+
+**Read [SETUP.md](SETUP.md) first.** It has the platform matrix (Windows
+x86-64, Windows ARM, Apple Silicon, Intel Mac), the exact Ubuntu image and
+SHA256 checksums, the VM creation commands, and the two gotchas that waste the
+most time. The ISO and VM disks are intentionally **not** in this repo — see
+that file for how to re-obtain them.
+
+Machine-specific history for the desktop is in
+[notes/vm-setup.md](notes/vm-setup.md); per-project write-ups live under
+`projects/`.
 
 ## Layout
 
@@ -35,9 +47,18 @@ project techniques on new problems, unaided. Optimize for retention.
 - Gradescope autograder is strict about paths, filenames, and capitalization.
   Wait for the score to appear before closing the tab.
 
-## Host machine notes
+## Host machine notes (primary desktop)
 
 - AMD Ryzen 5 3600X (6c/12t), 16 GB RAM, virtualization enabled in firmware.
 - Docker Desktop uses a WSL2 backend, so Hyper-V is active. This degrades
-  VirtualBox to a slower backend. See notes/vm-setup.md once decided.
-- Keep VM disks on E: or D: (1.68 TB free), never C: (~133 GB free).
+  VirtualBox to a slower backend — a deliberate, reversible tradeoff.
+  Rollback command in [SETUP.md](SETUP.md).
+- Keep VM disks on E: or D: (1.68 TB free), never C: (~128 GB free).
+
+## Current state
+
+- VirtualBox 7.2.16 installed; default machine folder points into `VMs/`.
+- VM `cy2550-ubuntu`: Ubuntu (64-bit), 4096 MB RAM, 2 vCPU, 40 GB dynamic VDI, NAT.
+- Ubuntu 26.04.1 desktop ISO in `ISOs/` (untracked).
+- Remaining: install Ubuntu in the VM (interactive — you pick the
+  username/password), and rename the GitHub repo to `cy2550`.
