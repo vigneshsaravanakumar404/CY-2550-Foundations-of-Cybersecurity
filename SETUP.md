@@ -52,13 +52,63 @@ will not boot on an ARM host. Options, best first:
 1. **Hyper-V** — built into Windows 11 **Pro/Enterprise** on ARM, and runs
    arm64 guests natively. Check the edition first with `winver`. **Windows 11
    Home does not include Hyper-V**, so this option disappears on Home.
-2. **WSL2 + Ubuntu (arm64)** — `wsl --install -d Ubuntu`. Fully adequate for
-   the CLI skills the course actually drills: ssh, scp, shell scripts, ps/kill,
-   tar, vim. But it is *not* a VM, and the handout explicitly says to build the
-   VM even if you already have WSL. Treat it as a stopgap, and tell a TA you are
-   using it before relying on it for a graded project.
+2. **WSL2 + Ubuntu (arm64)** — `wsl --install -d Ubuntu-26.04`. Fully adequate
+   for the CLI skills the course actually drills: ssh, scp, shell scripts,
+   ps/kill, tar, vim. But it is *not* a VM, and the handout explicitly says to
+   build the VM even if you already have WSL. Treat it as a stopgap, and tell a
+   TA you are using it before relying on it for a graded project.
 3. Ask the course staff. Windows-ARM isn't in the handout, so the fair move is
    to ask rather than improvise on a graded submission.
+
+**This was actually executed** on the Surface (Snapdragon X, Windows 11 Home
+ARM64) — option 1 was unavailable on Home, so option 2 is the live setup. See
+`notes/vm-setup.md` for that host's log.
+
+#### Gotcha: `REGDB_E_CLASSNOTREG` on a fresh ARM64 machine
+
+On a clean Windows 11 ARM64 install, `wsl --install` can fail with:
+
+```
+wsl: WSL installation appears to be corrupted
+(Error code: Wsl/CallMsi/Install/REGDB_E_CLASSNOTREG)
+Press any key to repair WSL, or CTRL-C to cancel.
+```
+
+**Do not bother with the repair prompt, re-registering the package, or
+`wsl --update`.** None of them can work. Windows pre-provisions only a ~6.6 MB
+*bootstrap stub* of WSL, whose only job is to MSI-install the real ~245 MB
+payload on first run. When that bootstrap fails, there is no `wslservice.exe`
+on disk, so the COM class it registers does not exist — hence "class not
+registered". You cannot re-register something that was never installed.
+
+Confirm the diagnosis (a real package has 40+ files and is ~150 MB+):
+
+```powershell
+$p = Get-AppxPackage -Name MicrosoftCorporationII.WindowsSubsystemForLinux
+Get-ChildItem $p.InstallLocation -Recurse -File | Measure-Object Length -Sum
+Get-Service | Where-Object { $_.Name -match 'wsl|lxss' }   # blank = no WSL service
+```
+
+Fix — install the real payload directly, bypassing the stub. Get the current
+`arm64.msi` from the official `microsoft/WSL` releases, verify it, install it:
+
+```powershell
+(Invoke-RestMethod 'https://api.github.com/repos/microsoft/WSL/releases/latest' `
+  -Headers @{'User-Agent'='ps'}).assets | Select-Object name,browser_download_url
+```
+
+```powershell
+Get-AuthenticodeSignature .\wsl.<version>.arm64.msi | Select-Object Status,SignerCertificate
+# expect Status=Valid, Signer CN=Microsoft Corporation
+```
+
+```powershell
+msiexec /i "<full path>\wsl.<version>.arm64.msi" /passive   # needs Administrator
+```
+
+Then `wsl --version` responds and `wsl --install -d Ubuntu-26.04` works. Enabling
+the `Microsoft-Windows-Subsystem-Linux` and `VirtualMachinePlatform` optional
+features (plus a reboot) is still required, but is **not sufficient** on its own.
 
 ## Download and verify the image
 

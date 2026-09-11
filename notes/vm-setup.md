@@ -84,3 +84,101 @@ Re-enable with `bcdedit /set hypervisorlaunchtype auto` + reboot.
 - Gradescope's autograder is strict about paths, filenames, and
   capitalization. Wait for a score before closing the tab.
 - Do not put the VM on C:. Only ~133 GB free there.
+
+---
+
+# Second host — Surface (Windows on ARM)
+
+Set up 2026-09-11 so coursework is portable off the desktop. This host runs a
+**different stack**, for reasons that are forced rather than chosen.
+
+| Item     | Value                                            |
+|----------|--------------------------------------------------|
+| CPU      | Snapdragon X 10-core X1P64100 @ 3.40 GHz         |
+| Arch     | **ARM64** (`PROCESSOR_ARCHITECTURE=ARM64`)       |
+| Windows  | 11 **Home** (EditionID `Core`), 10.0.26200.9445  |
+| Disk     | C: only — 92.5 GB free of ~236 GB                |
+
+## Decision: WSL2, because the alternatives do not exist here
+
+Both VM routes are closed on this machine, and neither is a preference:
+
+- **VirtualBox** — Oracle ships no ARM64 Windows host build. Also, the
+  desktop's VM is an **amd64** guest, so copying `cy2550-ubuntu.vdi` over was
+  never an option; an amd64 image will not boot on an ARM host.
+- **Hyper-V** — requires Windows 11 Pro. This is **Home**. Confirmed via
+  EditionID `Core`, not just `winver`.
+
+Also evaluated and rejected: **RDP to the desktop.** Windows 11 Home cannot
+*host* an RDP session (Pro-only feature), so it would need a third-party tool,
+and it would make every lab depend on the desktop being powered on and
+reachable. Bad trade for a semester of offline practical drilling.
+
+That leaves WSL2. It is also the best fit for the stated goal of a small
+footprint — see the comparison below.
+
+## The install fought back: `REGDB_E_CLASSNOTREG`
+
+`wsl --install -d Ubuntu` failed with
+`Wsl/CallMsi/Install/REGDB_E_CLASSNOTREG` ("WSL installation appears to be
+corrupted"). Three things that did **not** fix it, and should not be retried:
+
+1. The interactive "Press any key to repair WSL" prompt.
+2. Enabling the `Microsoft-Windows-Subsystem-Linux` and `VirtualMachinePlatform`
+   optional features via DISM + reboot. (Necessary, but not sufficient.)
+3. `Add-AppxPackage -Register` to re-register the WSL app package.
+
+**Root cause.** Windows pre-provisions only a **6.63 MB bootstrap stub** of
+WSL — the install directory held `wsl.exe` and metadata, and nothing else. The
+real payload (`wslservice.exe`, kernel, `system.vhd`) was never downloaded, so
+no WSL service existed to register the COM class. The stub's one job is to
+MSI-install that payload, and that step is what was failing. Re-registering
+cannot conjure a binary that is not on disk.
+
+Two diagnostics that made it obvious:
+
+```powershell
+Get-Service | Where-Object { $_.Name -match 'wsl|lxss' }    # empty
+(Get-ChildItem $pkgInstallLocation -Recurse -File | Measure-Object Length -Sum).Sum / 1MB   # 6.63
+```
+
+**Fix.** Install the payload directly from Microsoft's official release,
+skipping the broken bootstrap. Signature verified before running it —
+`Status: Valid`, `CN=Microsoft Corporation`:
+
+```powershell
+msiexec /i "wsl.2.7.13.0.arm64.msi" /passive     # 245 MB, needs Administrator
+```
+
+Then `wsl --version` responded immediately, and the distro installed normally.
+
+## Verified end state
+
+```
+WSL            2.7.13.0, kernel 6.18.33.2-microsoft-standard-WSL2
+Distro         Ubuntu-26.04   Version: 2   (State idles to "Stopped" — normal)
+Arch           aarch64  (native ARM, not emulated)
+Release        Ubuntu 26.04 LTS (Resolute Raccoon)
+User           vignesh  uid=1000, member of sudo (gid 27)
+HOME           /home/student
+Tools          ssh scp ps kill tar vim git nano  — all present
+```
+
+## Footprint: the reason this is arguably better here
+
+| | Desktop (VirtualBox) | Surface (WSL2) |
+|---|---|---|
+| Guest disk | 40 GB virtual | **1.51 GB actual** |
+| Install media | 6.18 GB ISO retained | none retained |
+| Boot | full VM boot | ~1 s |
+
+The 26.04 LTS guest matches the handout's required version on both machines.
+
+## Caveat to raise with a TA
+
+The handout covers VirtualBox (Intel/AMD) and UTM (Apple Silicon). It does not
+cover **Windows on ARM**, and it explicitly says to build the VM *even if you
+already have WSL*. WSL2 is not strictly a VM. It covers every CLI skill the
+course drills, but flag it to a TA before relying on it for a graded project —
+the honest framing is that Hyper-V and VirtualBox are both genuinely
+unavailable on Windows 11 Home / ARM64, not that WSL was more convenient.
