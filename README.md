@@ -1,10 +1,26 @@
-# CY2550 — Foundations of Cybersecurity (Fall 2026)
+# CY 2550: Foundations of Cybersecurity
 
-Northeastern University · Prof. Sakib Miazi / Hsiao An (Justin) Wang
-Tue 11:45–1:25, Thu 2:50–4:30 · EXP 203
+<div align="center">
+  <img src="image.png" width="500" style="background-color: white;">
+  <br><br>
+  <h2>Foundations of Cybersecurity</h2>
+  <p><strong>4 Credit Hours | Khoury College of Computer Science</strong></p>
+</div>
 
-On the primary desktop this lives on its own drive (E:, Crucial MX300 SSD,
-489 GB), physically separate from the Windows OS drive.
+## 📚 Course Overview
+
+**CY 2550** surveys foundational security principles for information systems, covering workstation, system, and communications security. Addresses legal, ethical, and human factors in cybersecurity while examining how to distinguish between laws and ethics. Students gain practical experience using software tools to analyze computer systems and networks, learning how data flows and identifying potential vulnerabilities. Also explores security methods, controls, procedures, cybercrime economics, criminal procedure, and forensics principles.
+
+## 📋 Course Details
+
+| Category                    | Information |
+| :-------------------------- | :---------- |
+| **Semester**                | Fall 2026 |
+| **Grade Earned**            | In Progress |
+| **Programming Language**    | Bash, Python |
+| **Development Environment** | Ubuntu VM (VirtualBox), Gradescope |
+| **Instructor**              | Prof. Sakib Miazi / Hsiao An (Justin) Wang |
+| **Meeting Times**           | Tue 11:45–1:25, Thu 2:50–4:30 · EXP 203 |
 
 ## Start here on a new machine
 
@@ -62,3 +78,9 @@ project techniques on new problems, unaided. Optimize for retention.
 - Ubuntu 26.04.1 desktop ISO in `ISOs/` (untracked).
 - Remaining: install Ubuntu in the VM (interactive — you pick the
   username/password), and rename the GitHub repo to `cy2550`.
+
+---
+
+<div align="center">
+  <p><em>© Vignesh Saravanakumar 2026 | Northeastern University</em></p>
+</div>
