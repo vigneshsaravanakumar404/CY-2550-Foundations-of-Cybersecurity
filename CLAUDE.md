@@ -26,6 +26,14 @@ Commit message format:
       P3 Password cracking: crack first 5 MD5 hashes with john + rockyou
       P3 Password cracking: COMPLETE — all hashes cracked, writeup submitted
 
+Non-project work uses the same shape with its own tag: `HW<N>` for homeworks,
+`CTF` for CTF challenges, `Practical<N>` for practical prep.
+
+## Coursework skill
+
+`/coursework` (`.claude/skills/coursework/`) is the guided walkthrough for any
+assignment: learn-mode steps, screenshot cues, learnings, and practical drills.
+
 Use `main` as the branch. Never commit secrets, VM/OS images, wordlists, or
 capture files — `.gitignore` covers these, but double-check `git status`
 before committing in this security course.
