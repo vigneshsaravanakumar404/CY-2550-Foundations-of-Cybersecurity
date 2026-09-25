@@ -38,6 +38,18 @@ Screenshot names: `sb0-c1-NN-<what>.png` (Stacked Logs), `sb0-c2-NN-<what>.png` 
 
 ### Approach / notes
 
+- Web SSH shell ("Metabox Shell") at the container endpoint.
+- Linux hides names starting with `.`; `ls -la ~` showed `.bashrc` and `.hidden_flag`.
+- `cat .hidden_flag` printed the flag.
+- Gotcha: the endpoint was blocked by the local network firewall ("Category:
+  high-risk", ERR_CONNECTION_RESET); switching networks fixed it.
+
 ### Flag
+
+`SkillBit{n0t_l3tt1ng_4_d0t_g3t_th3_b3tt3r_0f_m3}` — accepted 9/25/2026 7:42 PM (1 attempt).
+
+## Submission
+
+`sb0-screenshots.pdf` (5 pages, built by `make_pdf.py` from `screenshots/`).
 
 ## Learnings
