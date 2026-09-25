@@ -50,6 +50,6 @@ Screenshot names: `sb0-c1-NN-<what>.png` (Stacked Logs), `sb0-c2-NN-<what>.png` 
 
 ## Submission
 
-`sb0-screenshots.pdf` (5 pages, built by `make_pdf.py` from `screenshots/`).
+`sb0-screenshots.pdf` (2 pages, built by `make_pdf.py` from `screenshots/`).
 
 ## Learnings
