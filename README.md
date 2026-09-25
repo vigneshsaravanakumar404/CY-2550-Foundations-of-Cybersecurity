@@ -43,7 +43,8 @@ Machine-specific history for the desktop is in
 | `projects/`   | Project 0–8 working dirs and git repos                   |
 | `practicals/` | Practical prep, cheat sheets, command drills             |
 | `notes/`      | Lecture notes                                            |
-| `ctf/`        | Skillbit weekly CTF work                                 |
+| `hw/`         | Homeworks; `hw/skillbit/challenge-NN/` for SkillBit work  |
+| `ctf/`        | Other CTF work                                           |
 | `tools/`      | Portable tools and scripts                               |
 | `exams/`      | Midterm and final (live hacking + pentest report) prep   |
 
