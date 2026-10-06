@@ -4,25 +4,25 @@
 
 ### 1.1 Encrypt and Decrypt a File
 
-<!-- What -pbkdf2 does, and why encrypting with a passphrase requires it (1–2 sentences). -->
+`-pbkdf2` runs the passphrase and a random salt through PBKDF2 (thousands of iterations of HMAC-SHA256) to derive the 256-bit AES key and the IV. A passphrase cannot be used as the key directly because it is the wrong length and has far less entropy than 256 random bits, so it must be stretched into a proper key, and the salt and slow iteration make each brute-force guess expensive and precomputed tables useless.
 
 ### 1.2 Encrypt the Same File Twice
 
-<!-- Why the checksums differ; what would be wrong if a.enc and b.enc were identical (IV). -->
+The checksums differ because `-salt` generates a fresh random salt on every run, so PBKDF2 derives a different key and IV each time, and CBC chains that different IV through every block. The ciphertexts therefore share nothing even though the plaintext and passphrase are identical. If the two files were identical, the encryption would be deterministic: an attacker who never learns the key could still tell that the same message was sent twice, recognise a known message when it reappears, or confirm a guessed plaintext by encrypting it and comparing. A random IV/salt exists to prevent exactly that leak.
 
 ### 1.3 Watching ECB Leak Information
 
-1. <!-- Distinct blocks for ECB and CBC; how many times the most common ECB block repeats. -->
-2. <!-- What ECB leaked, and what that is worth to an attacker without the key. -->
-3. <!-- One question to ask before believing AES-encrypted DB records are protected. -->
+1. `pattern.bin` is 36 plaintext blocks (24 of `A`, 12 of `B`), plus one PKCS#7 padding block, so 37 ciphertext blocks. **ECB produced 3 distinct blocks**: the `A` block, the `B` block, and the padding block. The most common one (the `A` block) **repeats 24 times**, and the `B` block 12 times. **CBC produced 37 distinct blocks**, each appearing once.
+2. ECB leaked the plaintext's *structure*: which blocks are equal to each other, how often each repeats, and where they sit (a run of 12 identical blocks, then 12 of a different value, then 12 more of the first). The attacker learns this without breaking AES, because ECB encrypts equal plaintext blocks to equal ciphertext blocks. That is worth a lot. They can spot repeated values (the same password, salary, or diagnosis across records), do frequency analysis, recognise known messages, see the outline of an image (the "ECB penguin"), and even cut, reorder, or replay blocks undetected.
+3. "Which mode of operation is used, and how are the IVs/nonces generated?" "AES" alone says nothing about security: AES-ECB, or CBC with a fixed IV, leaks equality between records. I would want a randomized authenticated mode such as AES-GCM with a unique nonce per record, plus a clear answer on where the key is stored.
 
 ## Part 2: Integrity
 
 ### 2.2 Keyed Hashing
 
-1. <!-- Why the SHA-256 hash does not protect your colleague. -->
-2. <!-- What changes with an HMAC. -->
-3. <!-- What the attacker can and cannot do in each case (SHA-256 vs HMAC). -->
+1. SHA-256 is unkeyed: anyone can compute it. An attacker who controls the channel can replace the file, compute `sha256sum` of the modified file, and replace the hash too. The colleague recomputes the hash, it matches the (forged) hash they received, and the tampering goes undetected. A plain hash only detects *accidental* corruption, and only if the hash itself arrives over a channel the attacker cannot change.
+2. An HMAC mixes a secret key, shared in advance (not over the attacker's channel), into the hash. Producing a valid tag requires knowing that key. The two tags in Screenshot 5 show this: the same file gives a completely different tag under `sharedsecret` than under `differentkey`. The colleague recomputes the HMAC with the shared key, and any change to the file or the tag makes the check fail. This gives integrity *and* authenticity (it came from someone holding the key).
+3. **With SHA-256:** the attacker *can* modify the file, compute a matching hash, and pass both off as genuine. They *cannot* find a different file with the *same* hash as the original (SHA-256 is collision- and second-preimage-resistant), but they don't need to. **With HMAC:** the attacker *can* still read, drop, delay, or replay the original file and tag (HMAC gives no confidentiality and no freshness). They *cannot* produce a valid tag for any modified file without the key, so every modification is detected.
 
 ## Part 3: Cryptographic Keys
 
