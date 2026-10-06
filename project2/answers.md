@@ -59,7 +59,7 @@ Commands: `gpg --output signed.sig --sign message.txt`, then `gpg --verify signe
 
 ## Part 5: SSH Keys
 
-<!-- Two sentences: why Ed25519 (~256-bit) is not necessarily weaker than RSA-4096. -->
+Key size only matters relative to the best known attack on the underlying math problem: factoring an RSA modulus falls to the sub-exponential General Number Field Sieve, so RSA needs thousands of bits, while the best attack on the elliptic-curve discrete log problem behind Ed25519 is generic (Pollard's rho, about √n steps), so a 256-bit curve already gives roughly 128-bit security. That puts Ed25519 at about RSA-3072 strength, in the same practical "infeasible to break" tier as RSA-4096, and it is also faster, has much smaller keys and signatures, and uses deterministic nonces that avoid whole classes of implementation mistakes.
 
 ## Part 6: Decoding
 
