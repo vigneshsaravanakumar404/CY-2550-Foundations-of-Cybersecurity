@@ -28,8 +28,8 @@ The checksums differ because `-salt` generates a fresh random salt on every run,
 
 ### 3.3 Fingerprints
 
-1. <!-- What the keyserver's email verification proves, and what it does not. -->
-2. <!-- Procedure to verify a classmate's 40-hex fingerprint against a network attacker, and why it works. -->
+1. The verification link proves that whoever uploaded the key could **read mail sent to that address** when the link was clicked. In other words, the key is linked to control of the inbox. It does **not** prove the uploader's real-world identity (the "Real name" field is unchecked and can be anything), that they are the only person with access to that inbox (a compromised or shared account passes the check), or that the private key is still held only by its owner. It is also only as trustworthy as the keyserver and the email path themselves.
+2. Download the key, then run `gpg --fingerprint <classmate's email>` to compute its fingerprint locally. Then get the classmate's fingerprint over a **separate, authenticated channel the network attacker does not control**: ideally in person, where they read it from their own `gpg --fingerprint` output, or a phone/video call where I recognise their voice and face. Compare **all 40 hex characters**. Only if they match exactly do I trust the key, and I can then `gpg --sign-key` it to record that I verified it. This works because the fingerprint is a cryptographic hash of the public key itself. An attacker who swapped in their own key would produce a completely different fingerprint, and finding a different key with the same fingerprint is computationally infeasible (second-preimage resistance). The attacker can tamper with the key in transit, but cannot tamper with the classmate reading the real fingerprint to me face-to-face, so any substitution is caught.
 
 ## Part 4: Asymmetric Encryption in Use
 
