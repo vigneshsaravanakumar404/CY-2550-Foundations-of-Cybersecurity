@@ -48,6 +48,17 @@ id_ed25519*
 *secrets*
 .netrc
 
+# GPG (P2) — never commit a keyring or an exported private key. message.gpg and
+# signed.sig are deliverables, so ignore by name rather than by *.gpg.
+.gnupg/
+secring.*
+pubring.*
+trustdb.gpg
+private-keys-v1.d/
+*private*.asc
+*secret*.asc
+*-secret.gpg
+
 # ---------------------------------------------------------------------------
 # Project-specific bulk artifacts
 # ---------------------------------------------------------------------------

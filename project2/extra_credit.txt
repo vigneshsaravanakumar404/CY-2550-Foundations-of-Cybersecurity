@@ -1,0 +1,9 @@
+Project 2: Extra Credit — Multi-layer Decoding
+
+Final plaintext:
+
+Operation chain (operation / direction / key or settings):
+1.
+2.
+3.
+4.
