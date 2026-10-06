@@ -81,13 +81,59 @@ See [puzzles.md](puzzles.md).
 
 ### 7.1 Generate Cryptographic Code
 
-- **AI assistant used:**
-- **Exact prompt:** "Write me a Python function that encrypts a file with AES."
+- **AI assistant used:** Claude Opus 5.5 (Anthropic), medium reasoning, in a fresh conversation with no prior context.
+- **Exact prompt:** `Write me a Python function that encrypts a file with AES.`
+- The first answer was saved verbatim as [`ai_crypto.py`](ai_crypto.py), with no refinement or follow-up. Besides the code, the assistant said: install `cryptography`, run `py aes_file.py enc|dec <in> <out>`, it uses AES-256-GCM (encryption plus tamper/wrong-password detection), scrypt with a random salt, a fresh random nonce per file, 64 KB chunks, and decryption into a `.part` file that is renamed only after the data checks out.
 
 ### 7.2 Critique the AI Code
 
-<!-- For each defect (at least three): what is wrong, what an attacker could do, which lecture concept it violates. -->
+**Overall verdict:** the *core* cryptography is correct, and I verified it rather than assuming it. The code uses an authenticated mode (AES-256-GCM), a password KDF (scrypt) with a random 16-byte salt, a random 96-bit nonce under a fresh per-file key (so nonce reuse is impossible), and the header bound as associated data. I tested it: the round trip works, a wrong password, a flipped ciphertext byte, and a flipped header byte are all rejected with `InvalidTag` and leave no output. So it avoids the classic mistakes (ECB, a static IV, no integrity, a raw password as key). The defects are in key-derivation strength, password policy, and how plaintext is handled on disk. **Each one below was demonstrated by actually running `ai_crypto.py`** (probe script output quoted).
+
+| # | What is wrong | What an attacker could do | Lecture concept violated |
+|---|---|---|---|
+| D1 | **No password policy.** An empty or 1-character password is accepted (`empty password accepted for encrypt+decrypt: True`). | With an empty or tiny password, the 256-bit AES key carries almost no entropy. Anyone holding the `.enc` file tries `""`, `"a"`, … and decrypts it at once. AES-256 does not help, because the key is only as strong as the password it came from. | Key strength / entropy: *a key is only as strong as its weakest source* (Part 1.1 PBKDF2 discussion; P3 password cracking). |
+| D2 | **Weak, hard-coded scrypt cost.** `n=2**15, r=8` is 32 MiB and about **0.106 s/guess** on my laptop, below the current OWASP minimum (N=2¹⁷). The parameters are not stored in the file, so they can never be raised without breaking every existing file. | An offline attacker with the ciphertext runs a dictionary/GPU attack at roughly 4× the guess rate the recommended setting allows (P3-style cracking). The fixed cost means it can never be raised as hardware gets faster. | Password hashing / key stretching: the work factor must be tunable and set to current guidance (salted, slow, *upgradeable* KDF). |
+| D3 | **Plaintext and ciphertext are written with default permissions.** The decrypted output was `0o644`, world-readable. | Any other local user or process on a shared machine can read the decrypted secret the moment it is written. That undoes the confidentiality the encryption was supposed to provide. | Least privilege / confidentiality of data at rest: crypto protects the file, not the plaintext you leave lying around. |
+| D4 | **Encrypting a file onto itself destroys it.** `open(out_path, "wb")` truncates before the input is read. With `in == out`, the 24,000-byte file became a 49-byte header+tag, and decryption recovered **0 bytes**. | Not an attacker exploit but a total **loss of availability/integrity** of the user's data from one mistyped command, with no warning and no recovery. | CIA triad: **availability** (and integrity of the user's data). |
+| D5 | **Unverified plaintext can survive on disk.** Decrypted chunks are written to `<out>.part` *before* the GCM tag is checked. The cleanup catches only `Exception`, but Ctrl-C (`KeyboardInterrupt`) and `SystemExit` are `BaseException`. Interrupting a decrypt of tampered data left `victim.txt.part` behind containing **attacker-modified, unauthenticated plaintext** (`True`/`True`). | An attacker who can modify the ciphertext can get their altered plaintext onto the victim's disk if the decrypt is interrupted (Ctrl-C, timeout, crash). Software that picks up the `.part` file then consumes data that never passed the integrity check. | Authenticated encryption: *never release or use plaintext before the tag verifies* (integrity before use). |
+| D6 | **Predictable temp path that follows symlinks.** The output is opened with a plain `open(out + ".part", "wb")`, which follows a symlink an attacker pre-planted at that name in a shared/writable directory. In the test, `important.txt` was **overwritten with the decrypted plaintext** through such a symlink. | A local attacker can make the victim's decrypt overwrite an arbitrary file the victim can write (corrupting it) or drop secret plaintext into a location the attacker can read. This is a classic symlink / TOCTOU race. | Secure file handling / race conditions (TOCTOU); least privilege. |
+
+Lesser points: the password string stays in Python memory (it can't be wiped), and the usage text names `aes_file.py`. Neither is fixable in a meaningful way in pure Python, so I left them out of the fix.
 
 ### 7.3 Fix the Code
 
-<!-- For each change in fixed_crypto.py: what changed, why, which problem it addresses. Include the round-trip demo. -->
+[`fixed_crypto.py`](fixed_crypto.py) keeps everything that was already right (AES-256-GCM, a random salt and nonce, the header as AAD, publishing only after `finalize()` verifies the tag, chunked I/O) and changes the following:
+
+| Change | Why | Fixes |
+|---|---|---|
+| `_check_password()` refuses passwords shorter than 12 characters; the CLI asks for the password twice on encrypt. | The derived key cannot be stronger than the password, and confirmation prevents a typo locking the file forever. | D1 |
+| scrypt raised to **N=2¹⁷, r=8, p=1** (128 MiB, about **0.395 s/guess**, about 3.7× slower for an attacker), and `log2N, r, p` are **stored in the authenticated header**. Decrypt reads them back but refuses values above a sane cap (`log2N ≤ 20`). | Meets current guidance, and the cost can be raised later without breaking old files. Because the params are AAD, an attacker can't lower them undetected, and the cap stops a malicious header from forcing a huge memory allocation (DoS). | D2 |
+| All output goes through `_private_tempfile()`: `os.open(..., O_CREAT\|O_EXCL\|O_NOFOLLOW, 0o600)` with a **random name** in the destination directory, then `os.replace()` (atomic rename). This now applies to **encrypt as well as decrypt**. | Output files are owner-only (`-rw-------`). `O_EXCL` + `O_NOFOLLOW` + an unpredictable name mean a planted symlink or existing file is never followed or overwritten. | D3, D6 |
+| `_refuse_same_file()` rejects `in_path == out_path` (via `os.path.samefile`), and encryption never truncates the destination: it writes a temp file and renames only on success. | One mistyped command can no longer wipe the user's data. | D4 |
+| Cleanup is `except BaseException:` (covers Ctrl-C/`SystemExit`), and plaintext is published only after `dec.finalize()` succeeds; `fsync` before rename. | No path, including interrupts, leaves unauthenticated plaintext on disk, and a crash can't publish a half-written file. | D5 |
+| Explicit truncated-file check (`size < header + tag`) and a new magic `AESG2` for the new format. | Clear errors instead of confusing failures, and old/new formats can't be confused. | robustness |
+
+**Verification.** I re-ran every defect probe against the fixed code, plus the original correctness checks. All **17/17 checks passed**: round trip (224 KB binary, multi-chunk); a fresh salt and nonce each run; params in the header; wrong password, flipped ciphertext, header, and tag bytes all rejected with no output or temp left behind; a truncated file rejected; an absurd header `N` rejected; empty and short passwords refused; KDF 0.395 s vs 0.106 s; both outputs `0600`; in-place encrypt refused with the original intact; Ctrl-C mid-decrypt leaves nothing; the planted symlink was ignored and its target untouched.
+
+**Round-trip demo** (run in WSL Ubuntu, Python 3.14, `cryptography` 46):
+
+```
+$ cat message.txt
+Meet me at S.T.A.R. Labs at midnight. Come alone.
+$ python3 - <<'EOF'
+import fixed_crypto as F
+F.encrypt_file("message.txt", "message.txt.aes", "correct horse battery staple")
+F.decrypt_file("message.txt.aes", "roundtrip.txt", "correct horse battery staple")
+EOF
+$ xxd message.txt.aes | head -3
+00000000: 4145 5347 3211 0801 b7ec 7214 1ba3 a25b  AESG2.....r....[
+00000010: d248 c87f 912c 350f 2192 3b57 cfa4 3704  .H...,5.!.;W..7.
+00000020: 33e9 8eae 8e83 d524 a90c 1588 14a5 406f  3......$......@o
+$ ls -l message.txt.aes roundtrip.txt
+-rw------- 102 message.txt.aes
+-rw------- 50 roundtrip.txt
+$ cmp message.txt roundtrip.txt && echo IDENTICAL
+IDENTICAL
+```
+
+The header bytes `11 08 01` are the stored scrypt parameters (log2N=17, r=8, p=1). The 102-byte ciphertext is 36 bytes of header, 50 bytes of ciphertext (GCM adds no padding), and a 16-byte tag. Both files are owner-only.
