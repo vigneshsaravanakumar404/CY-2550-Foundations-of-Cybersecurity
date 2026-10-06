@@ -35,21 +35,27 @@ The checksums differ because `-salt` generates a fresh random salt on every run,
 
 ### 4.1 Encrypt and Decrypt
 
-<!-- The one-line command used. -->
+```bash
+gpg --encrypt --recipient saravanakumar.vi@northeastern.edu --output message.gpg message.txt && gpg --decrypt --output decrypted.txt message.gpg && cat decrypted.txt
+```
+
+`--encrypt --recipient` encrypts to my public key (GPG automatically picks the encryption subkey `2316048CC6B0A34A`). `--decrypt` uses the matching private key after I unlock it with my passphrase. `&&` runs each stage only if the previous one succeeded. `decrypted.txt` is byte-identical to `message.txt` (Screenshot 9).
 
 ### 4.2 Find the Hybrid Encryption
 
-1. <!-- What each packet contains. -->
-2. <!-- Why GPG doesn't encrypt the whole message with RSA. -->
-3. <!-- Name of this construction. -->
+1. **`:pubkey enc packet:`** (tag 1, `algo 1` = RSA, `keyid 2316048CC6B0A34A`, `data: [4096 bits]`): a freshly generated random **symmetric session key**, encrypted with my RSA-4096 public encryption subkey. It is 4096 bits only because an RSA ciphertext is always the size of the modulus. The payload inside is just a 256-bit AES key. **`:encrypted data packet:`** (tag 18, `length: 116`, `mdc_method: 2`): the **actual message**, compressed (the nested `compressed packet`) and wrapped as literal data, then encrypted with that session key using **AES-256** (`gpg -v` reports `AES256.CFB encrypted data`). The MDC is a SHA-1 integrity check so tampering with the ciphertext is detected.
+2. RSA is slow (each operation is a big modular exponentiation, thousands of times slower than AES), and it can only encrypt a value smaller than its modulus: about 500 bytes for RSA-4096, minus padding. A file of any real size would need many separate RSA operations, with no standard secure way to chain them. AES encrypts bulk data fast and of any length. So GPG uses RSA only for what it is good at, sharing a small secret with someone you have never shared a key with, and uses AES for the data. It also makes multiple recipients cheap: the message is encrypted once and only the 32-byte session key is RSA-encrypted per recipient.
+3. **Hybrid encryption** (a hybrid cryptosystem, or key encapsulation plus data encapsulation): public-key crypto encrypts a random session key, and symmetric crypto encrypts the data.
 
 ### 4.3 Sign, Verify, and Break
 
-1. <!-- Key used for signing. -->
-2. <!-- Key used for verifying. -->
-3. <!-- Key used for encryption. -->
-4. <!-- Key used for decryption. -->
-5. <!-- One security property signing provides that encryption does not. -->
+Commands: `gpg --output signed.sig --sign message.txt`, then `gpg --verify signed.sig`. After `printf '\x00' | dd of=signed.sig bs=1 seek=200 conv=notrunc` overwrote one byte, the same verify reports `BAD signature` (Screenshot 11).
+
+1. **Signing:** the **signer's private key**, here my primary key `DF1A03F3A77A2407`, flagged `[SC]`.
+2. **Verifying:** the **signer's public key**. Anyone can verify, because the public key is published.
+3. **Encryption:** the **recipient's public key**, here my encryption subkey `2316048CC6B0A34A`, flagged `[E]`.
+4. **Decryption:** the **recipient's private key**, the private half of that `[E]` subkey, unlocked with my passphrase.
+5. **Authenticity and non-repudiation** (plus integrity). A valid signature proves the message was produced by the holder of that private key and has not been changed since; the one-byte corruption was detected. Encryption does not provide this: anyone can encrypt a message to my public key, so an encrypted message tells me nothing about who sent it.
 
 ## Part 5: SSH Keys
 
