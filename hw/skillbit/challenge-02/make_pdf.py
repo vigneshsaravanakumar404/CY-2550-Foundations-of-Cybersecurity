@@ -39,16 +39,15 @@ def page(heading, shots):
 
 
 PAGES = [
-    ("Challenge 1: 64 Types of Candy", [
-        ("1. Flag accepted", "sb2-c1-01-accepted.png"),
-        ("2. Process: base64 -d in WSL", "sb2-c1-02-base64-decode.png"),
+    ("Challenge 1: Floating", [
+        ("Floating - 1. Flag accepted", "sb2-c1-01-accepted.png"),
+        ("Floating - 2. Process (Python)", "sb2-c1-02-python-struct.png"),
     ]),
-    ("Challenge 2: IEEE754", [
-        ("1. Flag accepted", "sb2-c2-01-accepted.png"),
-        ("2. Process", "sb2-c2-02-process.png"),
+    ("Challenge 2: 64 Types of Candy", [
+        ("64 Types of Candy - 1. Flag accepted", "sb2-c2-01-accepted.png"),
+        ("64 Types of Candy - 2. Process (base64 -d)", "sb2-c2-02-base64-decode.png"),
     ]),
 ]
-
 pages = []
 for heading, shots in PAGES:
     missing = [n for _, n in shots if not (SHOTS / n).exists()]
