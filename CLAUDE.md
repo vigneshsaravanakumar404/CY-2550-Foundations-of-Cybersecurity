@@ -29,6 +29,16 @@ Commit message format:
 Non-project work uses the same shape with its own tag: `HW<N>` for homeworks,
 `CTF` for CTF challenges, `Practical<N>` for practical prep.
 
+**Authorship (standing rule):** this repo
+(`vigneshsaravanakumar404/CY-2550-Foundations-of-Cybersecurity`) is Vignesh's
+personal repo, so Claude co-author trailers and the `.claude/` / `CLAUDE.md`
+files are fine here. Anything pushed to a *different* remote that is submitted
+or graded (a course-provided repo, GitHub Classroom, an uploaded archive) must
+contain no `Co-Authored-By: Claude` trailers, no "Generated with Claude Code"
+lines, and no Claude Code files or transcripts. In that case, stop and confirm
+before pushing. Before committing anywhere, show the staged diff and the
+author/committer that will be recorded.
+
 ## Coursework skill
 
 `/coursework` (`.claude/skills/coursework/`) is the guided walkthrough for any
