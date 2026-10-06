@@ -61,6 +61,48 @@ the screenshot points already marked. Keep it to one screen. Then work through
 it one step (or a small group of steps) at a time. Do not dump the whole
 assignment at once.
 
+## 1a. Pipeline the work: keep the student's wait time near zero
+
+The student's time is the bottleneck. Whenever they are busy with something
+only they can do (typing a passphrase, taking a screenshot, a browser step, an
+email verification), work ahead on the next step in parallel instead of
+waiting for them to report back:
+
+- **Hand off, then work ahead in the same turn.** Give the student their block,
+  then immediately do the next step's prep: create input files, dry-run the
+  next commands on a throwaway copy (e.g. a temp `GNUPGHOME`), draft the written
+  answers, solve puzzles, stage commits. For long or independent work such as
+  puzzle solving, research, or code generation, launch a **background Agent** so
+  you are free to answer the student the moment they paste results.
+- **Batch the student's queue.** When several upcoming steps don't depend on
+  each other's output, hand them over together (e.g. Screenshots 2 to 5 in one
+  message, each with its own `clear` + 🟢 START marker) so the student can
+  run straight through them without a round-trip.
+- **On success, proceed; on failure, recompute.** When the pasted output matches
+  what was predicted, verify it, save it, commit, and deliver the already-prepared
+  next step in the same reply. Only when something fails or deviates do you stop,
+  diagnose the root cause, and rebuild the prepared steps that depended on it.
+- Never let pre-work skip verification: anything prepared ahead is still
+  checked against the real output before it is reported as done.
+
+## 1b. Standing presentation rules (Vignesh)
+
+- **Progress bar at the top of every message**, weighted by the handout's
+  point values, with a one-line per-part checklist and extra credit tracked
+  separately, e.g.
+  `P2 Cryptography ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░ 65% (65/100 pts)`.
+- **Screenshot frames have a start marker.** Put `clear` and a
+  "🟢 SCREENSHOT #N STARTS HERE: don't clear until the 📸 cue" line right before
+  the first command that must be in the shot, and the 📸 cue after the last.
+  Keep non-screenshot setup commands outside that frame.
+- **Save pasted screenshots yourself.** When the student pastes a screenshot in
+  chat, copy it from the session's `images/` temp folder to the deliverable
+  name (e.g. `project2/screenshotN.png`), check it with `file`, and confirm.
+- **WSL commands are pasted into one persistent Ubuntu window**, not run with the
+  app's ▶ button (that opens a new *PowerShell* tab each time). Say so when a
+  step must run in Ubuntu, and warn when a passphrase prompt could swallow
+  pasted lines (then paste one line at a time).
+
 ## 2. Format of every step
 
 For written questions, use: **concept** → **parallel worked example** →
