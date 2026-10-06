@@ -18,6 +18,10 @@ The checksums differ because `-salt` generates a fresh random salt on every run,
 
 ## Part 2: Integrity
 
+### 2.1 Hashing
+
+(No written answer required; see Screenshot 4.) Changing one character (`fastest` → `Fastest`) changed the SHA-256 digest from `c09fcf8f…cbbdc` to `ffda27eb…e0240`, a completely unrelated value (the avalanche effect).
+
 ### 2.2 Keyed Hashing
 
 1. SHA-256 is unkeyed: anyone can compute it. An attacker who controls the channel can replace the file, compute `sha256sum` of the modified file, and replace the hash too. The colleague recomputes the hash, it matches the (forged) hash they received, and the tampering goes undetected. A plain hash only detects *accidental* corruption, and only if the hash itself arrives over a channel the attacker cannot change.
@@ -25,6 +29,14 @@ The checksums differ because `-salt` generates a fresh random salt on every run,
 3. **With SHA-256:** the attacker *can* modify the file, compute a matching hash, and pass both off as genuine. They *cannot* find a different file with the *same* hash as the original (SHA-256 is collision- and second-preimage-resistant), but they don't need to. **With HMAC:** the attacker *can* still read, drop, delay, or replay the original file and tag (HMAC gives no confidentiality and no freshness). They *cannot* produce a valid tag for any modified file without the key, so every modification is detected.
 
 ## Part 3: Cryptographic Keys
+
+### 3.1 Generate a Keypair
+
+(No written answer required; see Screenshot 6.) RSA-4096 primary key `DF1A03F3A77A2407` [SC] with RSA-4096 encryption subkey `2316048CC6B0A34A` [E], expiring 2027-04-04 (6 months).
+
+### 3.2 Publish Your Key
+
+(No written answer required; see Screenshot 7.) Sent with `gpg --send-keys --keyserver keys.openpgp.org DF1A03F3A77A2407`, verified through the keyserver's email link, and found by searching `saravanakumar.vi@northeastern.edu` on keys.openpgp.org.
 
 ### 3.3 Fingerprints
 
