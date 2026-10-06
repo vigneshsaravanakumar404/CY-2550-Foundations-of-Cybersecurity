@@ -21,3 +21,13 @@ Makefile text eol=lf
 *.pdf binary
 *.gz  binary
 *.zip binary
+
+# P2 crypto artifacts: ciphertext, signatures, and raw byte patterns must be
+# stored byte-for-byte. text=auto could otherwise "fix" stray CRLF bytes and
+# silently corrupt them.
+*.enc binary
+*.ecb binary
+*.cbc binary
+*.bin binary
+*.gpg binary
+*.sig binary
