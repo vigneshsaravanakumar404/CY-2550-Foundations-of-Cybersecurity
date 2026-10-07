@@ -36,8 +36,9 @@ MIN_PASSWORD_LEN = 12
 
 # scrypt cost: N=2**17, r=8 -> 128 MiB and ~0.4 s per guess (OWASP minimum).
 DEFAULT_LOG2_N, DEFAULT_R, DEFAULT_P = 17, 8, 1
-# Upper bounds stop a malicious header from forcing a huge memory allocation.
-MAX_LOG2_N, MAX_R, MAX_P = 20, 16, 4
+# Upper bounds on header-supplied cost: a malicious header can force at most
+# N=2**18, r=8 (256 MiB, about 1 s) before the tag check rejects it.
+MAX_LOG2_N, MAX_R, MAX_P = 18, 8, 1
 
 
 def _derive_key(password: str, salt: bytes, log2_n: int, r: int, p: int) -> bytes:
@@ -77,9 +78,14 @@ def encrypt_file(in_path: str, out_path: str, password: str) -> None:
     enc = Cipher(algorithms.AES(key), modes.GCM(nonce)).encryptor()
     enc.authenticate_additional_data(header)
 
-    tmp, fout = _private_tempfile(out_path)
+    fin = open(in_path, "rb")  # open the input first so a bad path leaves no temp file
     try:
-        with open(in_path, "rb") as fin, fout:
+        tmp, fout = _private_tempfile(out_path)
+    except BaseException:
+        fin.close()
+        raise
+    try:
+        with fin, fout:
             fout.write(header)
             while chunk := fin.read(CHUNK):
                 fout.write(enc.update(chunk))

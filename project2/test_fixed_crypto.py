@@ -37,6 +37,12 @@ open("short.bin", "wb").write(a[:40])
 check("truncated file rejected", isinstance(raises(F.decrypt_file, "short.bin", "s.out", PW), ValueError))
 b = bytearray(a); b[5] = 40; open("dos.bin", "wb").write(b)
 check("absurd scrypt N in header rejected before KDF", isinstance(raises(F.decrypt_file, "dos.bin", "d.out", PW), ValueError))
+for i, v, what in [(5, 19, "N=2**19"), (6, 9, "r=9"), (7, 2, "p=2")]:
+    b = bytearray(a); b[i] = v; open("cap.bin", "wb").write(b)
+    check(f"header cost above cap ({what}) rejected before KDF",
+          isinstance(raises(F.decrypt_file, "cap.bin", "cap.out", PW), ValueError))
+e = raises(F.encrypt_file, "does-not-exist.txt", "m.bin", PW)
+check("missing input -> FileNotFoundError, no temp file left", isinstance(e, FileNotFoundError) and no_temp_left())
 
 # F1
 check("F1 empty password refused", isinstance(raises(F.encrypt_file, "plain.txt", "e.bin", ""), ValueError))
