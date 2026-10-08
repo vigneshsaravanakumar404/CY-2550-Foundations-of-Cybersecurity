@@ -12,10 +12,10 @@ td, th { border: 0.5pt solid #808080; padding: 0 3pt; vertical-align: top; line-
 th { background: #EDEDED; text-align: left; }
 i { font-style: italic; }
 </style></head><body><div class="WordSection1">
-<h1>CY2550 Practical 2 cheat sheet (Vignesh) &nbsp;&middot;&nbsp; <b>bold</b> = type it &nbsp;&middot;&nbsp; CAPS = replace it (FILE, PASS, EMAIL)</h1>
+<h1>CY2550 Practical 2 cheat sheet (Vignesh) &nbsp;&middot;&nbsp; <b>bold</b> = type exactly &nbsp;&middot;&nbsp; <span style="font-weight:normal"><u><i>underlined</i></u></span> = a parameter: put your own value there</h1>
 <h2>START HERE: what does the task want?</h2>
 <table>
-<tr><td style="width:3.85in">Decrypt a file / &quot;recover the plaintext&quot;</td><td style="width:3.85in">First run <b>file FILE</b>, then use the table below</td></tr>
+<tr><td style="width:3.85in">Decrypt a file / &quot;recover the plaintext&quot;</td><td style="width:3.85in">First run <b>file <span style="font-weight:normal"><u><i>file</i></u></span></b>, then use the table below</td></tr>
 <tr><td>Encrypt or decrypt with a password</td><td>Page 2 &middot; Password encryption</td></tr>
 <tr><td>Password unknown, list of words given</td><td>Page 2 &middot; Guess the password</td></tr>
 <tr><td>Which file used ECB / show the pattern leak</td><td>Page 2 &middot; ECB check</td></tr>
@@ -27,105 +27,105 @@ i { font-style: italic; }
 <tr><td>Decode text (Base64, Caesar, Morse, layers...)</td><td>Page 4 &middot; Decoding</td></tr>
 <tr><td>Explain why / which key does what</td><td>Page 3 key table, page 5 short answers</td></tr>
 </table>
-<p><b>What is this file?</b> Run <b>file FILE</b> and <b>head -c 60 FILE; echo</b></p>
+<p><b>What is this file?</b> Run <b>file <span style="font-weight:normal"><u><i>file</i></u></span></b> and <b>head -c 60 <span style="font-weight:normal"><u><i>file</i></u></span>; echo</b></p>
 <table>
 <tr><td style="width:3.85in">&quot;openssl enc'd data with salted password&quot;, or starts with <b>Salted__</b></td><td style="width:3.85in">password encryption: openssl Decrypt (page 2)</td></tr>
 <tr><td>text starting <b>U2FsdGVkX1</b></td><td>same, but add <b>-a</b> to the decrypt command</td></tr>
-<tr><td>&quot;PGP ... encrypted session key&quot; or <b>-----BEGIN PGP MESSAGE</b></td><td>GPG message: <b>gpg -d FILE</b> (page 3)</td></tr>
-<tr><td>&quot;PGP symmetric key encrypted&quot;</td><td><b>gpg -d FILE</b> and type the password</td></tr>
-<tr><td><b>-----BEGIN PGP SIGNATURE</b> / SIGNED MESSAGE</td><td><b>gpg --verify FILE</b> (page 3)</td></tr>
-<tr><td><b>-----BEGIN PGP PUBLIC KEY</b> or PRIVATE KEY</td><td><b>gpg --import FILE</b> (page 3)</td></tr>
+<tr><td>&quot;PGP ... encrypted session key&quot; or <b>-----BEGIN PGP MESSAGE</b></td><td>GPG message: <b>gpg -d <span style="font-weight:normal"><u><i>file</i></u></span></b> (page 3)</td></tr>
+<tr><td>&quot;PGP symmetric key encrypted&quot;</td><td><b>gpg -d <span style="font-weight:normal"><u><i>file</i></u></span></b> and type the password</td></tr>
+<tr><td><b>-----BEGIN PGP SIGNATURE</b> / SIGNED MESSAGE</td><td><b>gpg --verify <span style="font-weight:normal"><u><i>file</i></u></span></b> (page 3)</td></tr>
+<tr><td><b>-----BEGIN PGP PUBLIC KEY</b> or PRIVATE KEY</td><td><b>gpg --import <span style="font-weight:normal"><u><i>file</i></u></span></b> (page 3)</td></tr>
 <tr><td>readable letters / numbers / dots and dashes</td><td>encoded text: Decoding (page 4)</td></tr>
 </table>
-<p><b>Stuck on a command?</b> <b>gpg --help | grep -i WORD</b> or <b>man gpg</b>, then type <b>/WORD</b> and Enter (<b>n</b> = next match, <b>q</b> = quit). Read the error message. Back up first: <b>cp FILE FILE.bak</b></p>
+<p><b>Stuck on a command?</b> <b>gpg --help | grep -i <span style="font-weight:normal"><u><i>word</i></u></span></b> or <b>man gpg</b>, then type <b>/<span style="font-weight:normal"><u><i>word</i></u></span></b> and Enter (<b>n</b> = next match, <b>q</b> = quit). Read the error message. Back up first: <b>cp <span style="font-weight:normal"><u><i>file</i></u></span> <span style="font-weight:normal"><u><i>file</i></u></span>.bak</b></p>
 
 <h2>Terminal basics</h2>
 <table>
 <tr><td style="width:2.35in">Where am I / what is here<br><i>see: folder path; all files incl. hidden</i></td><td style="width:5.35in"><b>pwd</b><br><b>ls -la</b></td></tr>
-<tr><td style="width:2.35in">Go into a folder / up / home</td><td style="width:5.35in"><b>cd FOLDER</b><br><b>cd ..</b><br><b>cd ~</b></td></tr>
-<tr><td style="width:2.35in">Show a file</td><td style="width:5.35in"><b>cat FILE</b><br><b>less FILE   (q to quit)</b></td></tr>
-<tr><td style="width:2.35in">Copy / move or rename / delete</td><td style="width:5.35in"><b>cp A B</b><br><b>mv A B</b><br><b>rm FILE   (rm -r FOLDER)   no undo!</b></td></tr>
-<tr><td style="width:2.35in">Make a folder / empty file</td><td style="width:5.35in"><b>mkdir FOLDER</b><br><b>touch FILE</b></td></tr>
-<tr><td style="width:2.35in">Create or edit a file<br><i>see: paste = right-click. Save: Ctrl-O, Enter. Quit: Ctrl-X</i></td><td style="width:5.35in"><b>nano FILE</b></td></tr>
-<tr><td style="width:2.35in">Save output to a file</td><td style="width:5.35in"><b>COMMAND &gt; out.txt     (overwrite)</b><br><b>COMMAND &gt;&gt; out.txt    (add to end)</b></td></tr>
-<tr><td style="width:2.35in">Send output into next command</td><td style="width:5.35in"><b>COMMAND1 | COMMAND2</b></td></tr>
-<tr><td style="width:2.35in">Find a file / search inside files</td><td style="width:5.35in"><b>find / -name &quot;*.enc&quot; 2&gt;/dev/null</b><br><b>grep -rin &quot;WORD&quot; .</b></td></tr>
-<tr><td style="width:2.35in">Are two files the same?<br><i>see: nothing printed = identical</i></td><td style="width:5.35in"><b>diff A B</b></td></tr>
-<tr><td style="width:2.35in">Permissions<br><i>see: -rw------- ; r=4 w=2 x=1, so 600 = owner read+write</i></td><td style="width:5.35in"><b>ls -l FILE</b><br><b>chmod 600 FILE</b></td></tr>
-<tr><td style="width:2.35in">Run a script / as admin</td><td style="width:5.35in"><b>chmod +x s.sh; ./s.sh</b><br><b>sudo COMMAND</b></td></tr>
+<tr><td style="width:2.35in">Go into a folder / up / home</td><td style="width:5.35in"><b>cd <span style="font-weight:normal"><u><i>folder</i></u></span></b><br><b>cd ..</b><br><b>cd ~</b></td></tr>
+<tr><td style="width:2.35in">Show a file</td><td style="width:5.35in"><b>cat <span style="font-weight:normal"><u><i>file</i></u></span></b><br><b>less <span style="font-weight:normal"><u><i>file</i></u></span>   (q to quit)</b></td></tr>
+<tr><td style="width:2.35in">Copy / move or rename / delete</td><td style="width:5.35in"><b>cp <span style="font-weight:normal"><u><i>from</i></u></span> <span style="font-weight:normal"><u><i>to</i></u></span></b><br><b>mv <span style="font-weight:normal"><u><i>from</i></u></span> <span style="font-weight:normal"><u><i>to</i></u></span></b><br><b>rm <span style="font-weight:normal"><u><i>file</i></u></span>   (rm -r <span style="font-weight:normal"><u><i>folder</i></u></span>)   no undo!</b></td></tr>
+<tr><td style="width:2.35in">Make a folder / empty file</td><td style="width:5.35in"><b>mkdir <span style="font-weight:normal"><u><i>folder</i></u></span></b><br><b>touch <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Create or edit a file<br><i>see: paste = right-click. Save: Ctrl-O, Enter. Quit: Ctrl-X</i></td><td style="width:5.35in"><b>nano <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Save output to a file</td><td style="width:5.35in"><b><span style="font-weight:normal"><u><i>command</i></u></span> &gt; <span style="font-weight:normal"><u><i>out-file</i></u></span>     (overwrite)</b><br><b><span style="font-weight:normal"><u><i>command</i></u></span> &gt;&gt; <span style="font-weight:normal"><u><i>out-file</i></u></span>    (add to end)</b></td></tr>
+<tr><td style="width:2.35in">Send output into next command</td><td style="width:5.35in"><b><span style="font-weight:normal"><u><i>command1</i></u></span> | <span style="font-weight:normal"><u><i>command2</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Find a file / search inside files</td><td style="width:5.35in"><b>find / -name &quot;<span style="font-weight:normal"><u><i>name</i></u></span>&quot; 2&gt;/dev/null</b><br><b>grep -rin &quot;<span style="font-weight:normal"><u><i>word</i></u></span>&quot; .</b></td></tr>
+<tr><td style="width:2.35in">Are two files the same?<br><i>see: nothing printed = identical</i></td><td style="width:5.35in"><b>diff <span style="font-weight:normal"><u><i>file1</i></u></span> <span style="font-weight:normal"><u><i>file2</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Permissions<br><i>see: -rw------- ; r=4 w=2 x=1, so 600 = owner read+write</i></td><td style="width:5.35in"><b>ls -l <span style="font-weight:normal"><u><i>file</i></u></span></b><br><b>chmod 600 <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Run a script / as admin</td><td style="width:5.35in"><b>chmod +x <span style="font-weight:normal"><u><i>script</i></u></span>; ./<span style="font-weight:normal"><u><i>script</i></u></span></b><br><b>sudo <span style="font-weight:normal"><u><i>command</i></u></span></b></td></tr>
 <tr><td style="width:2.35in">Did the last command work?<br><i>see: 0 = success</i></td><td style="width:5.35in"><b>echo $?</b></td></tr>
 <tr><td style="width:2.35in">Shortcuts</td><td style="width:5.35in"><b>Tab = autocomplete, Up = last command, Ctrl-C = stop, clear</b></td></tr>
 </table>
 
 <h2>Connect to the lab machine (SSH)</h2>
 <table>
-<tr><td style="width:2.35in">Log in<br><i>see: first time: type yes. Leave: exit</i></td><td style="width:5.35in"><b>ssh USER@HOST</b><br><b>ssh -p PORT USER@HOST</b></td></tr>
-<tr><td style="width:2.35in">Log in with a key file<br><i>see: key needs chmod 600 KEYFILE</i></td><td style="width:5.35in"><b>ssh -i KEYFILE USER@HOST</b></td></tr>
-<tr><td style="width:2.35in">Copy file to / from machine<br><i>see: port flag for scp is capital -P</i></td><td style="width:5.35in"><b>scp FILE USER@HOST:~/</b><br><b>scp USER@HOST:~/FILE .</b></td></tr>
+<tr><td style="width:2.35in">Log in<br><i>see: first time: type yes. Leave: exit</i></td><td style="width:5.35in"><b>ssh <span style="font-weight:normal"><u><i>user</i></u></span>@<span style="font-weight:normal"><u><i>host</i></u></span></b><br><b>ssh -p <span style="font-weight:normal"><u><i>port</i></u></span> <span style="font-weight:normal"><u><i>user</i></u></span>@<span style="font-weight:normal"><u><i>host</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Log in with a key file<br><i>see: key file needs chmod 600</i></td><td style="width:5.35in"><b>ssh -i <span style="font-weight:normal"><u><i>key-file</i></u></span> <span style="font-weight:normal"><u><i>user</i></u></span>@<span style="font-weight:normal"><u><i>host</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Copy file to / from machine<br><i>see: port flag for scp is capital -P</i></td><td style="width:5.35in"><b>scp <span style="font-weight:normal"><u><i>file</i></u></span> <span style="font-weight:normal"><u><i>user</i></u></span>@<span style="font-weight:normal"><u><i>host</i></u></span>:~/</b><br><b>scp <span style="font-weight:normal"><u><i>user</i></u></span>@<span style="font-weight:normal"><u><i>host</i></u></span>:~/<span style="font-weight:normal"><u><i>file</i></u></span> .</b></td></tr>
 </table>
 
 <h2>Password encryption (openssl) &mdash; P2 1.1, 1.2</h2>
 <table>
-<tr><td style="width:2.35in">Encrypt<br><i>see: no output = worked</i></td><td style="width:5.35in"><b>openssl enc -aes-256-cbc -pbkdf2 -salt -in secret.txt -out secret.enc -pass pass:PASS</b></td></tr>
-<tr><td style="width:2.35in">Decrypt to a file</td><td style="width:5.35in"><b>openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out back.txt -pass pass:PASS</b></td></tr>
-<tr><td style="width:2.35in">Decrypt to screen<br><i>see: the plaintext</i></td><td style="width:5.35in"><b>openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -pass pass:PASS</b></td></tr>
-<tr><td style="width:2.35in">Check it matches<br><i>see: nothing = identical</i></td><td style="width:5.35in"><b>diff secret.txt back.txt</b></td></tr>
+<tr><td style="width:2.35in">Encrypt<br><i>see: no output = worked</i></td><td style="width:5.35in"><b>openssl enc -aes-256-cbc -pbkdf2 -salt -in <span style="font-weight:normal"><u><i>plain-file</i></u></span> -out <span style="font-weight:normal"><u><i>save-as</i></u></span> -pass pass:<span style="font-weight:normal"><u><i>password</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Decrypt to a file</td><td style="width:5.35in"><b>openssl enc -d -aes-256-cbc -pbkdf2 -in <span style="font-weight:normal"><u><i>encrypted-file</i></u></span> -out <span style="font-weight:normal"><u><i>save-as</i></u></span> -pass pass:<span style="font-weight:normal"><u><i>password</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Decrypt to screen<br><i>see: the plaintext</i></td><td style="width:5.35in"><b>openssl enc -d -aes-256-cbc -pbkdf2 -in <span style="font-weight:normal"><u><i>encrypted-file</i></u></span> -pass pass:<span style="font-weight:normal"><u><i>password</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Check it matches<br><i>see: nothing = identical</i></td><td style="width:5.35in"><b>diff <span style="font-weight:normal"><u><i>original</i></u></span> <span style="font-weight:normal"><u><i>decrypted</i></u></span></b></td></tr>
 <tr><td style="width:2.35in">File is text (U2FsdGVkX1...)</td><td style="width:5.35in"><b>add -a to the command</b></td></tr>
 <tr><td style="width:2.35in">&quot;bad decrypt&quot; error</td><td style="width:5.35in"><b>wrong password OR wrong options. Try -aes-128-cbc, -aes-256-ecb, or drop -pbkdf2</b></td></tr>
-<tr><td style="width:2.35in">Encrypt same file twice and compare<br><i>see: two different hashes (random salt)</i></td><td style="width:5.35in"><b>(Encrypt twice: -out a.enc, then -out b.enc)</b><br><b>md5sum a.enc b.enc</b></td></tr>
+<tr><td style="width:2.35in">Encrypt same file twice and compare<br><i>see: two different hashes (random salt)</i></td><td style="width:5.35in"><b>(Encrypt twice: save as a.enc, then b.enc)</b><br><b>md5sum a.enc b.enc</b></td></tr>
 </table>
 
 <h2>Guess the password from a word list</h2>
-<p><b>while read -r w; do openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out /dev/null -pass pass:&quot;$w&quot; 2&gt;/dev/null &amp;&amp; echo &quot;FOUND: $w&quot;; done &lt; words.txt</b></p>
-<p><i>see: FOUND: theword</i> &nbsp;then run Decrypt with that password.</p>
+<p><b>while read -r w; do openssl enc -d -aes-256-cbc -pbkdf2 -in <span style="font-weight:normal"><u><i>encrypted-file</i></u></span> -out /dev/null -pass pass:&quot;$w&quot; 2&gt;/dev/null &amp;&amp; echo &quot;FOUND: $w&quot;; done &lt; <span style="font-weight:normal"><u><i>wordlist</i></u></span></b></p>
+<p>Change only the 2 parameters. $w = each word, filled in for you. <i>see: FOUND: theword</i> &nbsp;then run Decrypt with it.</p>
 
 <h2>ECB check &mdash; P2 1.3</h2>
 <p>Make the test file (first <b>&gt;</b>, then <b>&gt;&gt;</b> to add on):</p>
 <p><b>for i in $(seq 1 12); do printf 'AAAAAAAAAAAAAAAA'; done &gt; pattern.bin</b></p>
 <p><b>for i in $(seq 1 12); do printf 'BBBBBBBBBBBBBBBB'; done &gt;&gt; pattern.bin</b></p>
 <p><b>for i in $(seq 1 12); do printf 'AAAAAAAAAAAAAAAA'; done &gt;&gt; pattern.bin</b></p>
-<p><b>openssl enc -aes-256-ecb -pbkdf2 -nosalt -in pattern.bin -out pattern.ecb -pass pass:PASS</b></p>
-<p><b>openssl enc -aes-256-cbc -pbkdf2 -nosalt -in pattern.bin -out pattern.cbc -pass pass:PASS</b></p>
-<p>Count the blocks: <b>od -A n -v -t x1 pattern.ecb | tr -d ' \n' | fold -w 32 | sort | uniq -c | sort -rn</b></p>
+<p><b>openssl enc -aes-256-ecb -pbkdf2 -nosalt -in pattern.bin -out pattern.ecb -pass pass:<span style="font-weight:normal"><u><i>password</i></u></span></b></p>
+<p><b>openssl enc -aes-256-cbc -pbkdf2 -nosalt -in pattern.bin -out pattern.cbc -pass pass:<span style="font-weight:normal"><u><i>password</i></u></span></b></p>
+<p>Count the blocks: <b>od -A n -v -t x1 <span style="font-weight:normal"><u><i>encrypted-file</i></u></span> | tr -d ' \n' | fold -w 32 | sort | uniq -c | sort -rn</b></p>
 <p><i>see:</i> ECB = 3 lines (counts 24, 12, 1). CBC = 37 lines, all count 1. <b>Any count above 1 means ECB.</b> (fold -w 32: 32 hex characters = 16 bytes = one AES block.)</p>
 
 <h2>Hashes and HMAC &mdash; P2 Part 2</h2>
 <table>
-<tr><td style="width:2.35in">Hash a file<br><i>see: 64 hex characters + filename</i></td><td style="width:5.35in"><b>sha256sum FILE</b></td></tr>
-<tr><td style="width:2.35in">Which file has this hash?</td><td style="width:5.35in"><b>sha256sum * | grep HASH</b></td></tr>
-<tr><td style="width:2.35in">Hash some text<br><i>see: -n matters (no newline)</i></td><td style="width:5.35in"><b>echo -n &quot;TEXT&quot; | sha256sum</b></td></tr>
-<tr><td style="width:2.35in">Change one character<br><i>see: the whole hash changes</i></td><td style="width:5.35in"><b>nano FILE   (then hash again)</b></td></tr>
-<tr><td style="width:2.35in">HMAC with a key<br><i>see: HMAC-SHA2-256(FILE)= ...</i></td><td style="width:5.35in"><b>openssl dgst -sha256 -hmac &quot;KEY&quot; FILE</b></td></tr>
+<tr><td style="width:2.35in">Hash a file<br><i>see: 64 hex characters + filename</i></td><td style="width:5.35in"><b>sha256sum <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Which file has this hash?</td><td style="width:5.35in"><b>sha256sum * | grep <span style="font-weight:normal"><u><i>hash</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Hash some text<br><i>see: -n matters (no newline)</i></td><td style="width:5.35in"><b>echo -n &quot;<span style="font-weight:normal"><u><i>text</i></u></span>&quot; | sha256sum</b></td></tr>
+<tr><td style="width:2.35in">Change one character<br><i>see: the whole hash changes</i></td><td style="width:5.35in"><b>nano <span style="font-weight:normal"><u><i>file</i></u></span>   (then hash again)</b></td></tr>
+<tr><td style="width:2.35in">HMAC with a key<br><i>see: HMAC-SHA2-256(file)= ...</i></td><td style="width:5.35in"><b>openssl dgst -sha256 -hmac &quot;<span style="font-weight:normal"><u><i>secret-key</i></u></span>&quot; <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
 </table>
 
 <h2>GPG keys &mdash; P2 Part 3</h2>
 <table>
 <tr><td style="width:2.35in">Make a key pair<br><i>see: answers: 1, 4096, 6m, y, name, email, Enter, O, password twice</i></td><td style="width:5.35in"><b>gpg --full-generate-key</b></td></tr>
 <tr><td style="width:2.35in">List my keys<br><i>see: pub rsa4096/KEYID (16 hex)</i></td><td style="width:5.35in"><b>gpg --list-keys --keyid-format LONG</b></td></tr>
-<tr><td style="width:2.35in">Show fingerprint<br><i>see: 40 hex characters</i></td><td style="width:5.35in"><b>gpg --fingerprint EMAIL</b></td></tr>
-<tr><td style="width:2.35in">Upload my key</td><td style="width:5.35in"><b>gpg --send-keys --keyserver keys.openpgp.org KEYID</b></td></tr>
-<tr><td style="width:2.35in">Save my public key to a file</td><td style="width:5.35in"><b>gpg --armor --export EMAIL &gt; mykey.asc</b></td></tr>
-<tr><td style="width:2.35in">Use a key file I was given<br><i>see: imported: 1</i></td><td style="width:5.35in"><b>gpg --import KEYFILE.asc</b></td></tr>
+<tr><td style="width:2.35in">Show fingerprint<br><i>see: 40 hex characters</i></td><td style="width:5.35in"><b>gpg --fingerprint <span style="font-weight:normal"><u><i>email</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Upload my key</td><td style="width:5.35in"><b>gpg --send-keys --keyserver keys.openpgp.org <span style="font-weight:normal"><u><i>key-id</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Save my public key to a file</td><td style="width:5.35in"><b>gpg --armor --export <span style="font-weight:normal"><u><i>email</i></u></span> &gt; <span style="font-weight:normal"><u><i>save-as</i></u></span>.asc</b></td></tr>
+<tr><td style="width:2.35in">Use a key file I was given<br><i>see: imported: 1</i></td><td style="width:5.35in"><b>gpg --import <span style="font-weight:normal"><u><i>key-file</i></u></span></b></td></tr>
 </table>
 
 <h2>GPG encrypt / decrypt &mdash; P2 4.1, 4.2</h2>
 <table>
-<tr><td style="width:2.35in">Encrypt for someone</td><td style="width:5.35in"><b>gpg --encrypt --recipient EMAIL --output message.gpg message.txt</b></td></tr>
-<tr><td style="width:2.35in">Decrypt<br><i>see: asks for key password</i></td><td style="width:5.35in"><b>gpg --decrypt --output decrypted.txt message.gpg</b></td></tr>
-<tr><td style="width:2.35in">All in one line (4.1)<br><i>see: the message</i></td><td style="width:5.35in"><b>gpg --encrypt --recipient EMAIL --output message.gpg message.txt &amp;&amp; gpg --decrypt --output decrypted.txt message.gpg &amp;&amp; cat decrypted.txt</b></td></tr>
-<tr><td style="width:2.35in">Password-only GPG</td><td style="width:5.35in"><b>gpg -c FILE</b><br><b>gpg -d FILE.gpg</b></td></tr>
-<tr><td style="width:2.35in">Look inside (hybrid)<br><i>see: pubkey enc packet = AES key locked with RSA; encrypted data packet = message locked with AES</i></td><td style="width:5.35in"><b>gpg --list-packets message.gpg | head -10</b></td></tr>
+<tr><td style="width:2.35in">Encrypt for someone</td><td style="width:5.35in"><b>gpg --encrypt --recipient <span style="font-weight:normal"><u><i>their-email</i></u></span> --output <span style="font-weight:normal"><u><i>save-as</i></u></span>.gpg <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Decrypt<br><i>see: asks for key password</i></td><td style="width:5.35in"><b>gpg --decrypt --output <span style="font-weight:normal"><u><i>save-as</i></u></span> <span style="font-weight:normal"><u><i>gpg-file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">All in one line (4.1)<br><i>see: the message</i></td><td style="width:5.35in"><b>gpg --encrypt --recipient <span style="font-weight:normal"><u><i>your-email</i></u></span> --output message.gpg message.txt &amp;&amp; gpg --decrypt --output decrypted.txt message.gpg &amp;&amp; cat decrypted.txt</b></td></tr>
+<tr><td style="width:2.35in">Password-only GPG</td><td style="width:5.35in"><b>gpg -c <span style="font-weight:normal"><u><i>file</i></u></span></b><br><b>gpg -d <span style="font-weight:normal"><u><i>file</i></u></span>.gpg</b></td></tr>
+<tr><td style="width:2.35in">Look inside (hybrid)<br><i>see: pubkey enc packet = AES key locked with RSA; encrypted data packet = message locked with AES</i></td><td style="width:5.35in"><b>gpg --list-packets <span style="font-weight:normal"><u><i>gpg-file</i></u></span> | head -10</b></td></tr>
 <tr><td style="width:2.35in">&quot;Use this key anyway? (y/N)&quot;<br><i>see: normal for imported keys</i></td><td style="width:5.35in"><b>type y</b></td></tr>
 <tr><td style="width:2.35in">&quot;No secret key&quot;</td><td style="width:5.35in"><b>the file was encrypted for someone else</b></td></tr>
 </table>
 
 <h2>Signatures &mdash; P2 4.3</h2>
 <table>
-<tr><td style="width:2.35in">Sign</td><td style="width:5.35in"><b>gpg --output signed.sig --sign message.txt</b></td></tr>
-<tr><td style="width:2.35in">Verify<br><i>see: Good signature from &quot;NAME&quot;</i></td><td style="width:5.35in"><b>gpg --verify signed.sig</b></td></tr>
-<tr><td style="width:2.35in">Corrupt one byte<br><i>see: 1 byte copied</i></td><td style="width:5.35in"><b>printf &#x27;\x00&#x27; | dd of=signed.sig bs=1 seek=200 conv=notrunc</b></td></tr>
-<tr><td style="width:2.35in">Verify again<br><i>see: BAD signature from &quot;NAME&quot;</i></td><td style="width:5.35in"><b>gpg --verify signed.sig</b></td></tr>
-<tr><td style="width:2.35in">Separate signature file<br><i>see: signature file first, then the file</i></td><td style="width:5.35in"><b>gpg --armor --detach-sign message.txt</b><br><b>gpg --verify message.txt.asc message.txt</b></td></tr>
+<tr><td style="width:2.35in">Sign</td><td style="width:5.35in"><b>gpg --output <span style="font-weight:normal"><u><i>save-as</i></u></span>.sig --sign <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Verify<br><i>see: Good signature from &quot;NAME&quot;</i></td><td style="width:5.35in"><b>gpg --verify <span style="font-weight:normal"><u><i>sig-file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Corrupt one byte<br><i>see: 1 byte copied</i></td><td style="width:5.35in"><b>printf &#x27;\x00&#x27; | dd of=<span style="font-weight:normal"><u><i>sig-file</i></u></span> bs=1 seek=200 conv=notrunc</b></td></tr>
+<tr><td style="width:2.35in">Verify again<br><i>see: BAD signature from &quot;NAME&quot;</i></td><td style="width:5.35in"><b>gpg --verify <span style="font-weight:normal"><u><i>sig-file</i></u></span></b></td></tr>
+<tr><td style="width:2.35in">Separate signature file<br><i>see: signature file first, then the file</i></td><td style="width:5.35in"><b>gpg --armor --detach-sign <span style="font-weight:normal"><u><i>file</i></u></span></b><br><b>gpg --verify <span style="font-weight:normal"><u><i>file</i></u></span>.asc <span style="font-weight:normal"><u><i>file</i></u></span></b></td></tr>
 </table>
 
 <table>
@@ -142,7 +142,7 @@ i { font-style: italic; }
 <tr><td style="width:2.35in">Show public key (to paste)<br><i>see: ssh-ed25519 AAAA...  (never share id_ed25519)</i></td><td style="width:5.35in"><b>cat ~/.ssh/id_ed25519.pub</b></td></tr>
 <tr><td style="width:2.35in">Let the key log in to a machine</td><td style="width:5.35in"><b>paste it as a new line in ~/.ssh/authorized_keys</b></td></tr>
 <tr><td style="width:2.35in">Test GitHub<br><i>see: Hi USER! You&#x27;ve successfully authenticated</i></td><td style="width:5.35in"><b>ssh -T git@github.com</b></td></tr>
-<tr><td style="width:2.35in">Switch repo to SSH</td><td style="width:5.35in"><b>git remote set-url origin git@github.com:USER/cy2550.git</b><br><b>git remote -v</b><br><b>git pull origin main</b></td></tr>
+<tr><td style="width:2.35in">Switch repo to SSH</td><td style="width:5.35in"><b>git remote set-url origin git@github.com:<span style="font-weight:normal"><u><i>github-user</i></u></span>/cy2550.git</b><br><b>git remote -v</b><br><b>git pull origin main</b></td></tr>
 <tr><td style="width:2.35in">&quot;UNPROTECTED PRIVATE KEY FILE&quot;</td><td style="width:5.35in"><b>chmod 600 ~/.ssh/id_ed25519</b></td></tr>
 </table>
 
@@ -161,11 +161,11 @@ i { font-style: italic; }
 <tr><td style="width:2.6in"><b>Caesar</b>: letters shifted, key unknown. Prints all 25 tries; pick the English line<br><i>e.g. Khoor gives 3: Hello</i></td><td style="width:5.1in"><b>A=abcdefghijklmnopqrstuvwxyz; U=ABCDEFGHIJKLMNOPQRSTUVWXYZ</b><br><b>for k in $(seq 1 25); do echo &quot;$k: $(tr &quot;${A:k}${A:0:k}${U:k}${U:0:k}&quot; &quot;$A$U&quot; &lt; c.txt)&quot;; done</b></td></tr>
 <tr><td style="width:2.6in"><b>Atbash</b>: A=Z, B=Y (hint: &quot;bash&quot;, &quot;reverse&quot;)<br><i>e.g. Svool gives Hello</i></td><td style="width:5.1in"><b>tr &#x27;A-Za-z&#x27; &#x27;ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba&#x27; &lt; c.txt</b></td></tr>
 <tr><td style="width:2.6in"><b>QWERTY</b> keyboard substitution<br><i>e.g. Itssg gives Hello</i></td><td style="width:5.1in"><b>tr &#x27;qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM&#x27; &#x27;a-zA-Z&#x27; &lt; c.txt</b></td></tr>
-<tr><td style="width:2.6in"><b>Substitution with a given table</b> (e.g. C=0 Y=1 B=2)<br><i>e.g. YC2 gives 102</i></td><td style="width:5.1in"><b>tr &#x27;CYB&#x27; &#x27;012&#x27; &lt; c.txt     (cipher letters first, then what they stand for)</b></td></tr>
-<tr><td style="width:2.6in"><b>Vigen&egrave;re</b>: a key word is given<br><i>e.g. Rijvs with key &quot;key&quot; gives Hello</i></td><td style="width:5.1in"><b>python3 vig.py KEY &lt; c.txt</b></td></tr>
+<tr><td style="width:2.6in"><b>Substitution with a given table</b> (e.g. C=0 Y=1 B=2)<br><i>e.g. YC2 gives 102</i></td><td style="width:5.1in"><b>tr &#x27;<span style="font-weight:normal"><u><i>cipher-letters</i></u></span>&#x27; &#x27;<span style="font-weight:normal"><u><i>real-letters</i></u></span>&#x27; &lt; c.txt     e.g. tr &#x27;CYB&#x27; &#x27;012&#x27;</b></td></tr>
+<tr><td style="width:2.6in"><b>Vigen&egrave;re</b>: a key word is given<br><i>e.g. Rijvs with key &quot;key&quot; gives Hello</i></td><td style="width:5.1in"><b>python3 vig.py <span style="font-weight:normal"><u><i>key</i></u></span> &lt; c.txt</b></td></tr>
 <tr><td style="width:2.6in"><b>Morse</b>: dots and dashes, / between words<br><i>e.g. .... .. gives HI</i></td><td style="width:5.1in"><b>python3 morse.py &lt; c.txt</b></td></tr>
 <tr><td style="width:2.6in"><b>Phone multi-tap</b>: 44 33 555 (0 = space)<br><i>e.g. 44 33 555 555 666 gives HELLO</i></td><td style="width:5.1in"><b>python3 tap.py &lt; c.txt</b></td></tr>
-<tr><td style="width:2.6in"><b>Columnar transposition</b>: right letters, wrong order; hint &quot;box&quot; or &quot;columns&quot;</td><td style="width:5.1in"><b>python3 col.py 12345 &lt; c.txt     (key = column order)</b></td></tr>
+<tr><td style="width:2.6in"><b>Columnar transposition</b>: right letters, wrong order; hint &quot;box&quot; or &quot;columns&quot;</td><td style="width:5.1in"><b>python3 col.py <span style="font-weight:normal"><u><i>column-order</i></u></span> &lt; c.txt     e.g. 31452</b></td></tr>
 </table>
 
 <p>My P2 chains: Puzzle 1 = Vigen&egrave;re (key dirt), QWERTY, Base64, Binary. Puzzle 2 = substitution (C=0 Y=1 B=2 E=3 R=4 I=5 S=6 F=7 U=8 N=9), columnar (12345), multi-tap, Atbash.</p>
@@ -182,7 +182,7 @@ i { font-style: italic; }
 <p>&bull; <b>Bad crypto code</b>: ECB, hardcoded key, no salt/KDF, fixed IV, no MAC, MD5/SHA-1/DES. Fix: AES-GCM, random salt + nonce, scrypt/PBKDF2.</p>
 
 <h2>Decoder scripts &mdash; type exactly (keep the indents), save with nano, e.g. nano vig.py</h2>
-<table style="page-break-inside:avoid"><tr><td style="width:7.7in"><b>vig.py</b> &nbsp; run: <b>python3 vig.py KEY &lt; c.txt</b><pre>import sys
+<table style="page-break-inside:avoid"><tr><td style="width:7.7in"><b>vig.py</b> &nbsp; run: <b>python3 vig.py <span style="font-weight:normal"><u><i>key</i></u></span> &lt; c.txt</b><pre>import sys
 key = sys.argv[1].lower()
 out = &quot;&quot;
 i = 0
@@ -195,7 +195,7 @@ for c in sys.stdin.read():
     else:
         out += c
 print(out, end=&quot;&quot;)</pre></td></tr></table>
-<table style="page-break-inside:avoid"><tr><td style="width:7.7in"><b>col.py</b> &nbsp; run: <b>python3 col.py 12345 &lt; c.txt</b><pre>import sys, math
+<table style="page-break-inside:avoid"><tr><td style="width:7.7in"><b>col.py</b> &nbsp; run: <b>python3 col.py <span style="font-weight:normal"><u><i>column-order</i></u></span> &lt; c.txt</b><pre>import sys, math
 key = sys.argv[1]
 c = sys.stdin.read().rstrip(&quot;\n&quot;)
 w = len(key)
