@@ -1,0 +1,202 @@
+<html><head><meta charset="utf-8"><title>CY2550 Practical 2 Cheat Sheet</title>
+<style>
+@page WordSection1 { size: 8.5in 11in; margin: 0.4in 0.4in 0.4in 0.4in; }
+div.WordSection1 { page: WordSection1; }
+body, p, td, th, li { font-family: Arial; font-size: 12pt; }
+p { margin: 0; line-height: 1.0; }
+h1 { font-family: Arial; font-size: 13pt; margin: 0 0 2pt 0; }
+h2 { font-family: Arial; font-size: 12pt; margin: 4pt 0 1pt 0; background: #D9D9D9; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0; }
+td, th { border: 0.5pt solid #808080; padding: 0 2pt; vertical-align: top; line-height: 1.0; }
+th { background: #EDEDED; text-align: left; }
+b.c { font-weight: bold; }
+ul { margin: 0 0 0 14pt; padding: 0; }
+li { margin: 0; line-height: 1.0; }
+</style></head><body><div class="WordSection1">
+
+<h1>CY2550 Practical 2 (Crypto) — Vignesh Saravanakumar — commands in <b>bold</b></h1>
+
+<h2>A. Task router — find the task, jump to the section</h2>
+<table>
+<tr><th width="30%">Task says…</th><th width="20%">Do</th><th width="30%">Task says…</th><th width="20%">Do</th></tr>
+<tr><td>&quot;decrypt this file&quot; / unknown file</td><td><b>file f</b> + <b>xxd f | head -3</b>, then Unknown-file row below</td><td>encrypt to a person / use their public key file</td><td>§4 <b>gpg --import</b>, then §5 <b>-e -r</b></td></tr>
+<tr><td>encrypt / decrypt with a passphrase; &quot;show they are identical&quot;</td><td>§1 openssl enc, then <b>diff</b></td><td>decrypt a .gpg / .asc message; private key given as a file</td><td><b>gpg --import priv.asc</b>, then <b>gpg -d</b> (§5)</td></tr>
+<tr><td>passphrase unknown, wordlist or hint given</td><td>§1 brute-force loop (also try <b>gpg -d</b> if PGP)</td><td>what's inside the GPG file / session key / hybrid</td><td>§5 <b>--list-packets</b></td></tr>
+<tr><td>why do two encryptions differ / salt / IV / pbkdf2</td><td>§1 notes</td><td>sign / verify / which file has a bad signature / corrupt a byte</td><td>§6</td></tr>
+<tr><td>which file used ECB / count repeated blocks / show the leak</td><td>§2 block-count pipeline (count &gt; 1 => ECB)</td><td>SSH key / log in with a key / authorized_keys / GitHub</td><td>§7</td></tr>
+<tr><td>which file was modified / does it match the hash / compute a hash</td><td>§3 <b>sha256sum</b>, <b>sha256sum * | grep HASH</b></td><td>RSA with openssl / .pem files</td><td>§7 openssl RSA</td></tr>
+<tr><td>compute or check a MAC / tag with a key</td><td>§3 <b>openssl dgst -sha256 -hmac</b>, then compare the tags</td><td>decode a ciphertext / flag / several layers</td><td>§8 identify table, then repeat until readable; §9 tables</td></tr>
+<tr><td>make a key pair / list keys / key ID / fingerprint</td><td>§4</td><td>which key does what / explain / why</td><td>§6 key table, §10, §11, §12</td></tr>
+</table>
+<p><b>Unknown file:</b> <b>Salted__</b> or &quot;openssl enc'd&quot; → §1 · <b>U2FsdGVkX1</b> → §1 with <b>-a</b> · &quot;PGP … encrypted session key&quot; → <b>gpg -d</b> · &quot;PGP symmetric key encrypted&quot; → <b>gpg -d</b> (passphrase) · <b>-----BEGIN PGP MESSAGE</b> → <b>gpg -d</b> · <b>BEGIN PGP SIGNED MESSAGE / SIGNATURE</b> → <b>gpg --verify</b> · <b>BEGIN PGP PUBLIC/PRIVATE KEY</b> → <b>gpg --import</b> · <b>BEGIN … PRIVATE KEY</b> (.pem) → §7 openssl RSA · <b>ssh-ed25519 AAAA…</b> → SSH public key · readable odd text → §8 · random bytes, no header, size ÷16 → <b>-nosalt</b> AES (ECB/CBC).</p>
+<p><b>Unknown flag:</b> <b>CMD --help | grep -i WORD</b> · <b>man CMD</b> then <b>/WORD</b> · <b>apropos WORD</b>. <b>Read the error message</b>, change one thing at a time, and <b>cp f f.bak</b> before anything destructive. Show results with <b>cat</b>, and print commands with <b>history</b>.</p>
+
+<h2>B. Terminal basics</h2>
+<table>
+<tr><td width="50%"><b>pwd</b> where am I · <b>whoami</b> · <b>hostname</b> · <b>clear</b></td><td><b>cd dir</b> · <b>cd ..</b> up · <b>cd ~</b> home · <b>cd -</b> back · <b>cd /</b> root</td></tr>
+<tr><td><b>ls -la</b> all files incl. hidden (.name), with perms</td><td><b>tree</b> or <b>find . -type f</b> list everything under here</td></tr>
+<tr><td><b>mkdir -p a/b</b> · <b>touch f</b> (empty file)</td><td><b>cp a b</b> · <b>cp -r dirA dirB</b> · <b>mv a b</b> (move OR rename)</td></tr>
+<tr><td><b>rm f</b> · <b>rm -r dir</b> · <b>rmdir dir</b> (empty) — NO undo</td><td><b>cat f</b> · <b>less f</b> (q quits, /word searches) · <b>head -n 5 f</b> · <b>tail -n 5 f</b></td></tr>
+<tr><td><b>echo &quot;text&quot; &gt; f</b> overwrite · <b>&gt;&gt; f</b> append</td><td><b>A | B</b> pipe output of A into B · <b>A &amp;&amp; B</b> B only if A worked</td></tr>
+<tr><td><b>2&gt;/dev/null</b> hide errors · <b>&amp;&gt; out.txt</b> save everything</td><td><b>echo $?</b> exit code of last cmd (0 = success)</td></tr>
+<tr><td><b>grep -rin &quot;word&quot; .</b> search in files (r recurse, i ignore case, n line no.)</td><td><b>find / -name &quot;*.enc&quot; 2&gt;/dev/null</b> find files by name</td></tr>
+<tr><td><b>wc -l f</b> lines · <b>wc -c f</b> bytes · <b>sort</b> · <b>uniq -c</b></td><td><b>diff a b</b> line diff · <b>cmp a b</b> byte diff · <b>strings f</b> text inside a binary</td></tr>
+<tr><td><b>ls -l</b>: <b>-rwxr-x---</b> = type, owner rwx, group r-x, other ---</td><td>r=4 w=2 x=1 → <b>chmod 600 f</b> (rw owner only) · <b>644</b> · <b>700</b> dir · <b>755</b></td></tr>
+<tr><td><b>chmod +x s.sh</b> then <b>./s.sh</b> (or <b>bash s.sh</b>)</td><td><b>sudo CMD</b> run as root · <b>chown user f</b> · <b>sudo apt install pkg</b></td></tr>
+<tr><td>Tab autocompletes · ↑ previous cmd · Ctrl-R search history</td><td>Ctrl-C kill a running cmd · Ctrl-D end input / logout · <b>q</b> exits man/less</td></tr>
+<tr><td><b>python3 v.py &lt; f</b> run a script with file as input</td><td><b>cat &gt; v.py</b>, type/paste, Ctrl-D = quick file write (or nano)</td></tr>
+</table>
+
+<h2>0. SSH / VM survival</h2>
+<table>
+<tr><td width="52%"><b>ssh user@host</b> &nbsp; <b>ssh -p 2222 user@host</b> &nbsp; <b>ssh -i key user@host</b></td><td>connect (-p port, -i private key). <b>exit</b> or Ctrl-D leaves</td></tr>
+<tr><td><b>scp f user@host:~/</b> &nbsp;&nbsp; <b>scp user@host:~/f .</b></td><td>copy up / down. scp port flag is capital <b>-P</b></td></tr>
+<tr><td>first connect: &quot;Are you sure (yes/no)?&quot;</td><td>type <b>yes</b>. &quot;HOST IDENTIFICATION HAS CHANGED&quot;: <b>ssh-keygen -R host</b></td></tr>
+<tr><td><b>nano f</b>: Ctrl-O Enter = save, Ctrl-X = exit</td><td><b>vim f</b>: <b>i</b> insert, Esc, <b>:wq</b> save+quit, <b>:q!</b> quit no save</td></tr>
+<tr><td><b>ls -la</b> &nbsp; <b>cat f</b> &nbsp; <b>file f</b> &nbsp; <b>xxd f | head</b> &nbsp; <b>wc -c f</b></td><td><b>file</b> identifies type; <b>xxd</b> shows hex + text; <b>cp f f.bak</b> before editing!</td></tr>
+</table>
+
+<h2>1. Symmetric: AES with openssl enc (P2 1.1–1.2)</h2>
+<p><b>openssl enc -aes-256-cbc -pbkdf2 -salt -in secret.txt -out secret.enc -pass pass:PW</b></p>
+<p><b>openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out back.txt -pass pass:PW</b></p>
+<p><b>diff secret.txt back.txt</b> (no output = identical) &nbsp; or &nbsp; <b>cmp a b</b> (silent = same)</p>
+<table>
+<tr><td width="25%"><b>-d</b></td><td>decrypt (no -d = encrypt). Leave off <b>-out</b> to print plaintext to screen</td></tr>
+<tr><td><b>-pbkdf2</b></td><td>turns passphrase + random salt into the AES key and IV by hashing many times (key stretching: slows brute force; a passphrase is too short/guessable to be a key)</td></tr>
+<tr><td><b>-salt / -nosalt</b></td><td>random 8-byte salt (default), stored in the file header <b>Salted__</b>. -nosalt = same pass always gives same key+IV</td></tr>
+<tr><td><b>-a</b> (= -base64)</td><td>text output; a salted file then starts <b>U2FsdGVkX1</b> (= &quot;Salted__&quot;). Decrypt needs <b>-a</b> too</td></tr>
+<tr><td><b>-iter N</b>, <b>-k PW</b></td><td>iteration count (must match on decrypt); -k PW = short for -pass pass:PW. <b>-pass file:pw.txt</b> reads pass from file</td></tr>
+<tr><td><b>-P</b></td><td>print salt / key / iv and stop (no encryption) — shows what pbkdf2 derived</td></tr>
+</table>
+<p><b>&quot;bad decrypt&quot;</b> = wrong passphrase OR options differ from encryption (cipher, -pbkdf2, -iter, -a). Try other ciphers: -aes-128-cbc, -aes-256-ecb.</p>
+<p><b>Same file encrypted twice → different md5sum</b>: random salt → different key + IV each time. If outputs were identical, the scheme is deterministic: attacker can tell when the same message is sent twice.</p>
+<p><b>Brute force pass from a wordlist:</b></p>
+<p><b>while read -r w; do openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out /dev/null -pass pass:&quot;$w&quot; 2&gt;/dev/null &amp;&amp; echo &quot;FOUND: $w&quot;; done &lt; words.txt</b></p>
+
+<h2>2. ECB leaks patterns (P2 1.3)</h2>
+<p><b>for i in $(seq 1 12); do printf 'AAAAAAAAAAAAAAAA'; done &gt; pattern.bin</b> &nbsp; (then B's with <b>&gt;&gt;</b>, then A's with <b>&gt;&gt;</b>)</p>
+<p><b>openssl enc -aes-256-ecb -pbkdf2 -nosalt -in pattern.bin -out pattern.ecb -pass pass:PW</b> &nbsp; (cbc: swap ecb→cbc)</p>
+<p><b>od -A n -v -t x1 pattern.ecb | tr -d ' \n' | fold -w 32 | sort | uniq -c | sort -rn</b></p>
+<p>Shorter, same result: <b>xxd -p -c 16 pattern.ecb | sort | uniq -c | sort -rn</b></p>
+<p>od: -A n no addresses, -v show repeats, -t x1 hex bytes · tr -d joins into one hex string · fold -w 32: 32 hex = 16 bytes = 1 AES block · sort, uniq -c counts, sort -rn most common first. <b>ECB: 3 distinct (24 x A-block, 12 x B-block, 1 padding block). CBC: 37 distinct, each count 1.</b></p>
+<p>Any block count &gt; 1 => ECB. ECB is deterministic per block: same plaintext block → same ciphertext block, so structure/repeats leak without the key (AES not broken). CBC XORs each block with the previous ciphertext block (first with the random IV). Question to ask about &quot;encrypted with AES&quot;: which mode, random IV per record, and is there a MAC?</p>
+
+<h2>3. Hashes and HMAC (P2 Part 2)</h2>
+<table>
+<tr><td width="52%"><b>sha256sum f</b> &nbsp; <b>openssl dgst -sha256 f</b></td><td>SHA-256 (64 hex). also <b>md5sum</b> (32 hex), <b>sha1sum</b> (40), <b>sha512sum</b></td></tr>
+<tr><td><b>echo -n &quot;text&quot; | sha256sum</b></td><td>hash a string; <b>-n</b> = no newline (else hash differs!)</td></tr>
+<tr><td><b>sha256sum * | grep HASH</b></td><td>which file has this hash? &nbsp; <b>sha256sum -c sums.txt</b> checks a list</td></tr>
+<tr><td><b>openssl dgst -sha256 -hmac &quot;sharedsecret&quot; f</b></td><td>HMAC tag; different key → completely different tag</td></tr>
+<tr><td><b>sed -i 's/a/A/' f</b></td><td>change first 'a' per line to 'A' (one-char edit), then re-hash: whole hash changes (avalanche)</td></tr>
+</table>
+<p><b>Hash vs HMAC:</b> anyone can compute SHA-256, so an attacker on the channel edits the file AND recomputes the hash → still matches. HMAC needs the shared secret key; without it the attacker can't make a valid tag, so edits are detected. With HMAC the attacker can still read, drop, delay or replay — just not modify undetected. Hash properties: deterministic, avalanche, collision resistant. MD5 and SHA-1 broken (collisions) → use SHA-256.</p>
+
+<h2>4. GPG keys (P2 Part 3)</h2>
+<p><b>gpg --full-generate-key</b> prompts in order: kind <b>1</b> (RSA and RSA) → keysize <b>4096</b> → valid for <b>6m</b> → &quot;Is this correct?&quot; <b>y</b> → Real name → Email (NEU) → Comment (Enter) → <b>O</b> (Okay) → passphrase twice.</p>
+<table>
+<tr><td width="52%"><b>gpg --list-keys --keyid-format LONG</b></td><td>pub rsa4096/<b>KEYID</b> (16 hex) [SC]; sub .../KEYID <b>[E]</b>. S=sign C=certify E=encrypt</td></tr>
+<tr><td><b>gpg -K</b> (= --list-secret-keys)</td><td>keys you can decrypt/sign with (sec)</td></tr>
+<tr><td><b>gpg --fingerprint email</b></td><td>40 hex = hash of the key; last 16 hex = long key ID</td></tr>
+<tr><td><b>gpg --send-keys --keyserver keys.openpgp.org KEYID</b></td><td>publish (verify email link). <b>--recv-keys KEYID</b> downloads</td></tr>
+<tr><td><b>gpg --armor --export email &gt; pub.asc</b></td><td>export public key (-----BEGIN PGP PUBLIC KEY BLOCK-----)</td></tr>
+<tr><td><b>gpg --import pub.asc</b></td><td>import someone's public key OR a private key file</td></tr>
+<tr><td><b>gpg --armor --export-secret-keys email &gt; priv.asc</b></td><td>private key backup — NEVER commit / share</td></tr>
+</table>
+<p>Email verification proves the uploader controls that inbox — NOT who they really are. Check a key's owner: <b>gpg --fingerprint</b> and compare all 40 hex chars with the owner in person / on the phone (out of band, a channel the attacker doesn't control). A fake key = different fingerprint.</p>
+
+<h2>5. GPG encrypt / decrypt / hybrid (P2 4.1–4.2)</h2>
+<p><b>gpg --encrypt --recipient you@northeastern.edu --output message.gpg message.txt &amp;&amp; gpg --decrypt --output decrypted.txt message.gpg &amp;&amp; cat decrypted.txt</b></p>
+<table>
+<tr><td width="40%">short flags</td><td><b>-e</b> encrypt, <b>-r</b> recipient, <b>-o</b> output, <b>-d</b> decrypt, <b>-s</b> sign, <b>-a</b> armor (text), <b>-c</b> symmetric, <b>-b</b> detach-sign</td></tr>
+<tr><td><b>gpg -c f</b> → f.gpg; <b>gpg -d f.gpg</b></td><td>symmetric (passphrase only, no keys)</td></tr>
+<tr><td>&quot;There is no assurance this key belongs to the named user… Use this key anyway?&quot;</td><td>imported key not trusted: type <b>y</b>. In --batch it fails &quot;Unusable public key&quot; → add <b>--trust-model always</b></td></tr>
+<tr><td>&quot;Unusable public key&quot; (other)</td><td>key expired or has no [E] subkey</td></tr>
+<tr><td>&quot;decryption failed: No secret key&quot;</td><td>file was encrypted to someone else's key; <b>--list-packets</b> shows keyid</td></tr>
+<tr><td>passphrase prompt broken over ssh</td><td><b>export GPG_TTY=$(tty)</b> or add <b>--pinentry-mode loopback</b></td></tr>
+</table>
+<p><b>gpg --list-packets message.gpg | head -10</b>: <b>:pubkey enc packet:</b> keyid + data ~4096 bits = random <b>session key</b> encrypted with recipient's RSA public key. <b>:encrypted data packet:</b> (small) = the message encrypted with that session key (AES) → inside: compressed → literal data (filename). Why: RSA is slow + can only encrypt a few hundred bytes; AES fast for any size. Name: <b>hybrid encryption</b>.</p>
+
+<h2>6. Sign / verify / break (P2 4.3)</h2>
+<table>
+<tr><td width="55%"><b>gpg --output signed.sig --sign message.txt</b></td><td>binary, message INSIDE. verify: <b>gpg --verify signed.sig</b></td></tr>
+<tr><td><b>gpg -o out.txt -d signed.sig</b></td><td>get the message back out (also verifies)</td></tr>
+<tr><td><b>gpg --clearsign message.txt</b></td><td>→ message.txt.asc, readable text + signature block</td></tr>
+<tr><td><b>gpg --armor --detach-sign -o m.txt.asc m.txt</b></td><td>signature separate. verify: <b>gpg --verify m.txt.asc m.txt</b> (sig FIRST)</td></tr>
+<tr><td><b>gpg -se -r email -o x.gpg file</b></td><td>sign AND encrypt; <b>gpg -d x.gpg</b> shows both</td></tr>
+<tr><td><b>printf '\x00' | dd of=signed.sig bs=1 seek=200 conv=notrunc</b></td><td>overwrite byte at offset 200 with 0x00. bs=1 byte units, seek skip 200, notrunc keep rest. File must be &gt; 200 bytes</td></tr>
+</table>
+<p>Success: <b>gpg: Good signature from &quot;Name &lt;email&gt;&quot;</b> (exit 0). After corruption: <b>gpg: BAD signature from …</b> (exit 1). Check exit code: <b>echo $?</b></p>
+<table>
+<tr><th width="25%">Action</th><th width="35%">Key used</th><th>Gives</th></tr>
+<tr><td>Encrypt</td><td>RECIPIENT's public key</td><td>confidentiality</td></tr>
+<tr><td>Decrypt</td><td>RECIPIENT's private key</td><td></td></tr>
+<tr><td>Sign</td><td>SENDER's private key</td><td>authenticity + integrity + non-repudiation (NOT confidentiality)</td></tr>
+<tr><td>Verify</td><td>SENDER's public key</td><td>anyone can encrypt to you, so encryption doesn't prove who sent it</td></tr>
+</table>
+
+<h2>7. SSH keys (P2 Part 5)</h2>
+<table>
+<tr><td width="50%"><b>ssh-keygen -t ed25519</b> (Enter = default path, set passphrase)</td><td>~/.ssh/id_ed25519 = PRIVATE (never share), id_ed25519.pub = public</td></tr>
+<tr><td><b>ssh-keygen -t ed25519 -f ./k -N '' -C label</b></td><td>non-interactive: -f path, -N passphrase, -C comment</td></tr>
+<tr><td><b>cat ~/.ssh/id_ed25519.pub</b></td><td>paste into GitHub (Settings → SSH and GPG keys) or append to server's <b>~/.ssh/authorized_keys</b> (or <b>ssh-copy-id user@host</b>)</td></tr>
+<tr><td><b>ssh-keygen -lf key.pub</b></td><td>key fingerprint (SHA256:…). <b>ssh-keygen -y -f key</b> = public from private</td></tr>
+<tr><td><b>chmod 700 ~/.ssh; chmod 600 ~/.ssh/id_ed25519</b></td><td>else &quot;UNPROTECTED PRIVATE KEY FILE&quot; and ssh refuses. .pub = 644</td></tr>
+<tr><td><b>ssh -T git@github.com</b></td><td>&quot;Hi USER! You've successfully authenticated…&quot;</td></tr>
+<tr><td><b>git remote set-url origin git@github.com:USER/cy2550.git</b></td><td>then <b>git remote -v</b>, <b>git pull origin main</b></td></tr>
+</table>
+<p>Ed25519 (256-bit) ~ RSA-3072 strength: strength depends on the best known attack, not bit count. RSA falls to fast factoring algorithms so needs huge keys; elliptic curves have no such shortcut.</p>
+<p><b>openssl RSA (lecture):</b> <b>openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out priv.pem</b>; <b>openssl pkey -in priv.pem -pubout -out pub.pem</b>; <b>openssl pkeyutl -encrypt -pubin -inkey pub.pem -in s.txt -out s.rsa</b>; <b>openssl pkeyutl -decrypt -inkey priv.pem -in s.rsa</b>; sign <b>openssl dgst -sha256 -sign priv.pem -out s.sig s.txt</b>; verify <b>openssl dgst -sha256 -verify pub.pem -signature s.sig s.txt</b> → &quot;Verified OK&quot;</p>
+
+<h2>8. Decoding offline — identify the layer, undo outermost first</h2>
+<p><b>Base64</b> (A–Z a–z 0–9 + / , ends = or ==, length ÷4): <b>base64 -d f</b> &nbsp; (<b>echo 'TWVl' | base64 -d</b>)</p>
+<p><b>Base32</b> (A–Z 2–7, ends ======): <b>base32 -d f</b></p>
+<p><b>hex</b> (only 0–9 a–f, even length): <b>xxd -r -p f</b></p>
+<p><b>binary</b> (0/1 in groups of 8): <b>tr -d ' \n' &lt; f | perl -lpe '$_=pack&quot;B*&quot;,$_'</b></p>
+<p><b>Morse</b> (. and - with spaces, / between words): table §9 or Morse script below</p>
+<p><b>multi-tap phone</b> (digit runs 44 33 555 (2–9), 0 = space): keypad §9 (count presses)</p>
+<p><b>reverse</b> (text backwards): <b>rev f</b></p>
+<p><b>Caesar/ROT13</b> (letters, word gaps kept, all letters shifted): brute force below; ROT13: <b>tr 'A-Za-z' 'N-ZA-Mn-za-m'</b></p>
+<p><b>Atbash</b> (A&lt;-&gt;Z B&lt;-&gt;Y mirror (hint &quot;bash&quot;, &quot;reverse&quot;)): <b>tr 'A-Za-z' 'ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba'</b></p>
+<p><b>keyboard subst.</b> (hint &quot;QWERTY&quot; / keyboard): <b>tr 'qwertyuiopasdfghjklzxcvbnm' 'a-z'</b> (add A–Z version too)</p>
+<p><b>substitution</b> (given letter&lt;-&gt;digit table (C=0 Y=1 …)): <b>tr 'CYBERISFUN' '0123456789'</b> (cipher set → plain set)</p>
+<p><b>Vigenère</b> (repeating chunks + a key word given): script below with key</p>
+<p><b>columnar transposition</b> (English letter freq but scrambled order; &quot;box&quot;, &quot;columns&quot;): script below with column key</p>
+<p><b>openssl / gpg</b> (Salted__ / U2FsdGVkX1 / -----BEGIN PGP): §1 / §5</p>
+<p><b>Caesar brute force</b> (prints shift 1–25): <b>A=abcdefghijklmnopqrstuvwxyz; U=ABCDEFGHIJKLMNOPQRSTUVWXYZ; for k in $(seq 1 25); do echo &quot;$k: $(tr &quot;${A:k}${A:0:k}${U:k}${U:0:k}&quot; &quot;$A$U&quot; &lt; f)&quot;; done</b></p>
+<p><b>Letter frequency:</b> <b>grep -o '[A-Za-z]' f | tr a-z A-Z | sort | uniq -c | sort -rn | head</b> &nbsp; (English: E T A O I N S H R; THE AND)</p>
+<p><b>Vigenère decode</b> (save as v.py, run <b>python3 v.py &lt; f</b>; set k):</p>
+<p><b>import sys; k='dirt'; o=''; i=0</b><br><b>for c in sys.stdin.read().rstrip('\n'):</b><br><b>&nbsp;&nbsp;if c.isalpha(): b=65 if c.isupper() else 97; o+=chr((ord(c)-b-(ord(k[i%len(k)].lower())-97))%26+b); i+=1</b><br><b>&nbsp;&nbsp;else: o+=c</b><br><b>print(o)</b> &nbsp; (encrypt: change <b>-(ord(…)-97)</b> to <b>+(…)</b>)</p>
+<p><b>Columnar transposition decode</b> (k = column order key, e.g. '12345' or '31452'; keeps spaces):</p>
+<p><b>import sys,math; c=sys.stdin.read().rstrip('\n'); k='12345'; w=len(k); n=len(c); r=math.ceil(n/w); f=n%w or w; C={}; i=0</b><br><b>for j in sorted(range(w),key=lambda j:k[j]): L=r if j&lt;f else r-1; C[j]=c[i:i+L]; i+=L</b><br><b>print(''.join(C[j][x] for x in range(r) for j in range(w) if x&lt;len(C[j])))</b></p>
+<p><b>Morse decode</b> (words split by /): <b>import sys; M=dict(zip('.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.. ----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')); print(' '.join(''.join(M.get(c,'?') for c in w.split()) for w in sys.stdin.read().split('/')))</b></p>
+<p><b>Multi-tap decode:</b> <b>import sys; K=dict(zip('23456789',['ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'])); print(''.join(' ' if t[0]=='0' else K[t[0]][len(t)-1] for t in sys.stdin.read().split()))</b></p>
+<p><b>XOR with 1-byte key:</b> <b>python3 -c &quot;print(bytes(x^0x42 for x in bytes.fromhex('0a070e0e0d')))&quot;</b> → HELLO. XOR is its own inverse; reused OTP key: C1 XOR C2 = M1 XOR M2.</p>
+<p><b>My P2 chains (examples):</b> Puzzle 1: Vigenère decode key dirt → QWERTY→ABC substitution → From Base64 → From Binary = &quot;I got a jar of dirt&quot;. Puzzle 2: substitution C=0 Y=1 B=2 E=3 R=4 I=5 S=6 F=7 U=8 N=9 → columnar transposition key 12345 (keep spaces) → multi-tap (0=space) → Atbash = &quot;NOT ALL TREASURES SILVER AND GOLD MATE&quot;. EC: accent marks → Morse (caron=. breve-below=- ) → Morse decode → Vigenère key rick. <b>Hints are numbered in layer order.</b></p>
+
+<h2>9. Hand tables</h2>
+<table>
+<tr><td width="50%"><b>Morse</b>: A .- &nbsp;B -... &nbsp;C -.-. &nbsp;D -.. &nbsp;E . &nbsp;F ..-. &nbsp;G --. &nbsp;H .... &nbsp;I .. &nbsp;J .--- &nbsp;K -.- &nbsp;L .-.. &nbsp;M -- &nbsp;N -. &nbsp;O --- &nbsp;P .--. &nbsp;Q --.- &nbsp;R .-. &nbsp;S ... &nbsp;T - &nbsp;U ..- &nbsp;V ...- &nbsp;W .-- &nbsp;X -..- &nbsp;Y -.-- &nbsp;Z --.. &nbsp;0 ----- &nbsp;1 .---- &nbsp;2 ..--- … 5 ..... &nbsp;6 -.... … 9 ----.</td>
+<td><b>Phone keypad</b> (presses = position): 2 ABC, 3 DEF, 4 GHI, 5 JKL, 6 MNO, 7 PQRS, 8 TUV, 9 WXYZ, 0 = space. e.g. 44=H 33=E 555=L 7777=S<br><b>Atbash</b>: A&lt;-&gt;Z B&lt;-&gt;Y C&lt;-&gt;X D&lt;-&gt;W E&lt;-&gt;V F&lt;-&gt;U G&lt;-&gt;T H&lt;-&gt;S I&lt;-&gt;R J&lt;-&gt;Q K&lt;-&gt;P L&lt;-&gt;O M&lt;-&gt;N<br><b>ASCII</b>: A=65=0x41=01000001, a=97=0x61, space=32=0x20, '0'=48=0x30. Upper 010xxxxx, lower 011xxxxx</td></tr>
+<tr><td colspan="2"><b>Alphabet index</b>: A0 B1 C2 D3 E4 F5 G6 H7 I8 J9 K10 L11 M12 N13 O14 P15 Q16 R17 S18 T19 U20 V21 W22 X23 Y24 Z25. Vigenère: C = (P + K) mod 26, P = (C - K) mod 26. Caesar = Vigenère with 1-letter key.</td></tr>
+</table>
+
+<h2>10. Concepts (one-liners)</h2>
+<p>• <b>Goals</b>: confidentiality (encryption), integrity (hash+key / MAC / signature), authenticity (MAC / signature), non-repudiation (signature only). Encryption alone = confidentiality only.</p>
+<p>• <b>Eve</b> passive (reads) → confidentiality. <b>Mallory</b> active (reads, modifies, deletes) → confidentiality, integrity, authenticity. <b>Kerckhoffs</b>: secure even if everything but the key is public; no security through obscurity.</p>
+<p>• <b>Symmetric</b> Ke = Kd (AES: 128-bit block, 128/192/256 key; DES 56-bit key broken). <b>Asymmetric</b> Ke != Kd (RSA, DH, ECC). Problem with symmetric = key distribution.</p>
+<p>• Caesar: 25 keys, brute force. Substitution: 26! keys but frequency analysis (big key space necessary, not sufficient). Vigenère: Kasiski — distance between repeats is a multiple of key length; then each column is a Caesar. OTP: perfect secrecy only if key random, ≥ message length, never reused.</p>
+<p>• <b>Modes</b>: ECB leaks patterns. CBC: random, non-secret IV per message; gives confidentiality not integrity (bit-flips). Prefer <b>AES-GCM</b> (authenticated: encrypt + integrity).</p>
+<p>• <b>MITM</b>: Mallory swaps in her public key → reads/changes everything. Fixes: verify fingerprint out of band, or a trusted third party signs the key (web of trust = PGP/GPG; certificate authorities = TLS, ~200 trusted roots, any CA can sign any domain).</p>
+<p>• <b>Signature</b> = E_Spriv(H(M)); verifier checks D_Ppub(sig) == H(M). Real protocols sign then encrypt.</p>
+<p>• <b>TLS</b>: server cert (X.509) chain → validate name, expiry, CA signature, revocation (CRL/OCSP); then session key → AES. Self-signed cert = browser warning.</p>
+
+<h2>11. Toy math (lecture numbers, verified)</h2>
+<table>
+<tr><td width="50%"><b>Diffie-Hellman</b>: public g=5, p=23. Alice a=6: A = g^a mod p = 5^6 mod 23 = <b>8</b>. Bob b=15: B = 5^15 mod 23 = <b>19</b>. Key: B^a mod p = 19^6 mod 23 = <b>2</b> = A^b mod p = 8^15 mod 23. Eve must solve discrete log.</td>
+<td><b>RSA</b>: p=11, q=7, n=pq=77, phi=(p-1)(q-1)=60, pick e=37, d = e^-1 mod phi = 13 (37·13 mod 60 = 1). Public (n,e), private d. Encrypt C = M^e mod n: 15^37 mod 77 = <b>71</b>. Decrypt M = C^d mod n = 71^13 mod 77 = <b>15</b>. Python: <b>pow(15,37,77)</b>, <b>pow(37,-1,60)</b></td></tr>
+</table>
+
+<h2>12. Bad crypto code checklist (P2 Part 7)</h2>
+<p>ECB mode · hardcoded key · password used as key with no KDF/salt (or one plain hash) · fixed/zero/reused IV or nonce · no MAC (raw CBC) · <b>random</b> instead of <b>secrets</b>/<b>os.urandom</b> · MD5/SHA-1/DES/RC4 · empty/short passwords allowed · low KDF cost · plaintext written before tag check · output world-readable · key printed/logged. <b>Fix</b>: AES-256-GCM, random 12-byte nonce, scrypt/PBKDF2 with random 16-byte salt, store salt + nonce with ciphertext, reject weak passwords, chmod 600 output.</p>
+
+</div></body></html>
