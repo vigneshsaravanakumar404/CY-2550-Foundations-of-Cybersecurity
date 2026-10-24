@@ -71,6 +71,8 @@ rockyou*
 john.log
 hashcat.potfile
 cracked*
+*cracked*
+*.pid
 
 # Digital forensics (P5) — disk and memory images
 *.dd
