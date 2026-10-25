@@ -1,0 +1,169 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>CY2550 Quiz 1 Cheat Sheet</title>
+<style>
+@page { size: letter; margin: 0.3in 0.45in 0.38in 0.45in;
+  @bottom-right { content: "p. " counter(page) " / 6"; font: 12pt Arial; } }
+* { font-family: Arial, sans-serif !important; box-sizing: border-box; }
+html, body { font-size: 12pt; line-height: 1.09; margin: 0; color: #000; background: #fff; overflow-wrap: break-word; }
+svg text { font-family: Arial, sans-serif; font-size: 16px; }
+h1 { font-size: 15pt; margin: 0 0 2pt; text-align: center; }
+h2 { font-size: 13pt; margin: 6pt 0 2pt; padding: 1pt 5pt; background: #000; color: #fff; break-after: avoid;
+     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+p { margin: 0 0 3pt; }
+ul { margin: 0 0 3pt; padding-left: 16pt; }
+li { margin: 0 0 1pt; }
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 4pt; }
+tr { break-inside: avoid; }
+td, th { border: 1px solid #000; padding: 1pt 4pt; font-size: 12pt; vertical-align: top; text-align: left; }
+th { background: #ddd; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+figure { margin: 3pt 0 4pt; break-inside: avoid; }
+.box { border: 2px solid #000; padding: 2pt 5pt; margin: 3pt 0 4pt; break-inside: avoid; }
+.nb { break-inside: avoid; }
+.x { font-style: italic; }
+</style></head><body>
+<h1>CY2550 Quiz 1: Cryptography (Weeks 3–4, through TLS)</h1>
+<p style="text-align:center"><i>Italic = beyond the slides.</i> &nbsp; P = public key · S = secret (private) key · K = symmetric key · H(M) = hash of M</p>
+
+<h2>1. Which mechanism gives which goal?</h2>
+<table>
+<colgroup><col style="width:31%"><col style="width:15%"><col style="width:17%"><col style="width:19%"><col style="width:18%"></colgroup>
+<tr><th>Mechanism</th><th>Confidentiality</th><th>Integrity</th><th>Authenticity</th><th>Non-repudiation</th></tr>
+<tr><td>AES (ECB/CBC)</td><td>YES</td><td>no</td><td>no</td><td>no</td></tr>
+<tr><td>AES-GCM (AEAD)</td><td>YES</td><td>YES</td><td>YES (key holder)</td><td>no</td></tr>
+<tr><td>Public-key encryption</td><td>YES</td><td>YES (slides)</td><td>NO (anyone has P)</td><td>no</td></tr>
+<tr><td>Plain hash</td><td>no</td><td>accidents only</td><td>no</td><td>no</td></tr>
+<tr><td>HMAC (shared K)</td><td>no</td><td>YES</td><td>YES</td><td>NO (both know K)</td></tr>
+<tr><td>Digital signature</td><td>NO</td><td>YES</td><td>YES</td><td>YES (only signer has S)</td></tr>
+<tr><td>TLS</td><td>YES</td><td>YES</td><td>YES (server cert)</td><td>–</td></tr>
+</table>
+<p><b>Goals:</b> confidentiality = no eavesdropping; integrity = no unauthorized changes; authenticity = no spoofing; non-repudiation = the author can't deny writing it. <b>Encryption alone gives confidentiality only.</b></p>
+<table>
+<colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+<tr><th>Goal</th><th>Sender uses</th><th>Receiver uses</th></tr>
+<tr><td>Encrypt to Bob</td><td>Bob's PUBLIC key</td><td>Bob's PRIVATE key</td></tr>
+<tr><td>Alice signs</td><td>Alice's PRIVATE key, on H(M)</td><td>Alice's PUBLIC key</td></tr>
+<tr><td>AES or HMAC</td><td>shared K</td><td>the same shared K</td></tr>
+</table>
+<p><b>Rule:</b> encrypt with <u>their</u> public key; sign with <u>your</u> private key. Symmetric: Ke = Kd. Asymmetric: Ke ≠ Kd.</p>
+
+<h2>2. Algorithms</h2>
+<table>
+<colgroup><col style="width:22%"><col style="width:25%"><col style="width:53%"></colgroup>
+<tr><th>Name</th><th>Type / hard problem</th><th>Facts</th></tr>
+<tr><td>Caesar</td><td>shift by k</td><td>25 useful keys, so brute force works</td></tr>
+<tr><td>Substitution</td><td>permutation π</td><td>26! ≈ 4×10²⁶ keys, but broken by frequency analysis</td></tr>
+<tr><td>Vigenère (1586)</td><td>repeating-key shifts</td><td>Held ~300 years; broken by Kasiski (1863; Babbage ~1854)</td></tr>
+<tr><td>One-time pad</td><td>XOR, one-use key</td><td>Perfect secrecy; impractical key distribution</td></tr>
+<tr><td>DES (1977–2001)</td><td>block cipher</td><td>IBM + NSA; 64-bit block, <b>56-bit key</b>, 16 rounds; brute-forceable</td></tr>
+<tr><td>AES (2001–)</td><td>block cipher (Rijndael)</td><td>NIST pick in 2000; <b>128-bit block</b>; 128/192/256-bit keys; fast in hardware and software</td></tr>
+<tr><td>Diffie-Hellman (1976)</td><td>discrete log</td><td>Key <b>agreement</b> only; used in TLS, SSH, Signal, VPNs</td></tr>
+<tr><td>RSA (1977, MIT)</td><td>factoring n = p×q</td><td>Encryption + signatures; minimum 2048-bit keys</td></tr>
+<tr><td>ECC (ECDH, ECDSA)</td><td>EC discrete log</td><td>256-bit ≈ 3072-bit RSA; P-256, Curve25519</td></tr>
+<tr><td>MD5 / SHA-1</td><td>hash, 128 / 160 bits</td><td><b>Broken</b> (collisions found 2004 / 2017)</td></tr>
+<tr><td>SHA-2 / SHA-3</td><td>hash, 224–512 bits</td><td>Use SHA-256. SHA-3 = Keccak (2015) is the backup</td></tr>
+</table>
+<p><b>Obsolete:</b> DES, 3DES, RC4, Blowfish, Twofish, MD5, SHA-1, SSL, ECB mode.</p>
+
+<h2>3. True/False traps</h2>
+<ul>
+<li>A big key space is <b>necessary, not sufficient</b>: substitution has 26! keys and still falls to pencil-and-paper analysis.</li>
+<li><b>Base64 encoding ≠ encryption</b> (no key). <b>Hashing ≠ encryption</b> (no key, one-way).</li>
+<li>A plain hash doesn't stop Mallory, because she can recompute H(M′). Protection needs a key: HMAC or a signature.</li>
+<li>AES is <b>computationally</b> secure, not perfectly secure. ECB leaks patterns even with AES-256: the <b>mode</b> is the flaw.</li>
+<li>The CBC <b>IV is not secret</b>, but it must be random and new for every message. CBC gives <b>no integrity</b>.</li>
+<li>DH <b>doesn't encrypt</b>. Unauthenticated DH and unverified public keys both fall to MITM.</li>
+<li>Signatures give <b>no confidentiality</b>; public-key encryption gives <b>no authentication</b>. Real protocols <b>sign, then encrypt</b>.</li>
+<li><b>Any CA can sign any domain</b>; your browser trusts about 200 of them. A self-signed cert still encrypts but triggers a warning.</li>
+<li>After a key is stolen, a new cert alone doesn't help (the old one is still valid), so you must <b>revoke</b> it. SSL is insecure; use TLS.</li>
+</ul>
+
+<h2>4. Threat model</h2>
+<ul>
+<li><b>Eve (passive)</b> only reads, so she threatens confidentiality. <b>Mallory (active)</b> reads, modifies and deletes, so she threatens confidentiality, integrity and authenticity.</li>
+<li><b>Kerckhoffs's principle:</b> a system must stay secure even when everything except the key is public. <b>Shannon's maxim:</b> "the enemy knows the system."</li>
+<li><b>Chosen-plaintext attack (CPA):</b> the attacker picks plaintexts and sees their ciphertexts. <b>Chosen-ciphertext attack (CCA):</b> the reverse. Either can be adaptive. The attacker is <b>computationally bounded</b> (no quantum computers).</li>
+</ul>
+<p class="box"><b>Week 3 theme:</b> a cipher fails when <u>structure in the plaintext survives into the ciphertext</u>.</p>
+
+<h2>5. Classical ciphers and their breaks</h2>
+<ul>
+<li><b>Caesar:</b> C = (P + k) mod 26. With k = 3, HEY becomes KHB. <b>Break:</b> try all 25 keys. <b>Lesson:</b> the key space must be large. (OGGV CV FCYP gives k = 2, MEET AT DAWN; WKH NHB LV WRR VKRUW gives k = 3, THE KEY IS TOO SHORT.)</li>
+<li><b>Monoalphabetic substitution:</b> X → π(X), e.g. HELLO WORLD → YZXXT PTMXO. <b>Break:</b> frequency analysis (Al-Kindi, 9th century). The most common ciphertext letter is probably E (~12%), then T, A, O; also use TH, HE, THE, AND. Guess a few letters and English fills in the rest; about 1 page of ciphertext is enough. <b>Lesson:</b> encrypt big blocks (→ block ciphers) or vary the substitution (→ polyalphabetic and stream ciphers).</li>
+<li><b>Vigenère:</b> shift each letter by the next letter of a repeating key, e.g. CRYPTOGRAPHY + LUCK → NLAZEIIBLJJI. Each ciphertext letter maps to several plaintext letters, which blunts frequency analysis. <b>Kasiski break:</b> the same plaintext under the same key letters gives the same ciphertext, so the distance between repeats (runs of more than 2 letters) is a <b>multiple of the key length L</b>; take the GCD of the distances (the index of coincidence agrees). Example: BUK repeats 8 apart, so L is 2, 4 or 8 (it was KING, L = 4). Then split the text into L columns; each one is a Caesar cipher. <b>Lesson:</b> if the key never repeats, you get the one-time pad.</li>
+</ul>
+
+<h2>6. One-time pad (OTP) and XOR</h2>
+<p><b>XOR</b> = 1 when the inputs differ (0,0→0; 0,1→1; 1,0→1; 1,1→0). <b>A XOR A = 0</b>, <b>A XOR 0 = A</b>, and order doesn't matter. Encrypt: <b>C = M XOR K</b>. Decrypt: <b>M = C XOR K</b> (the same operation).</p>
+<p><b>OTP:</b> the key is random, at least as long as M, used once and destroyed. That gives <b>perfect (information-theoretic) secrecy</b>: C reveals nothing even to an attacker with unlimited computing power, because every plaintext of that length is a possible decryption. <b>Key reuse:</b> C1 XOR C2 = M1 XOR M2, so the key cancels. <b>Crib-dragging</b> (XOR a guessed word like ATTACK in at every offset) then recovers both messages. Real case: VENONA (the USSR reused pads). <b>Why it isn't used:</b> the key is as long as the data, must be truly random (not a PRNG) and never reused, and has to be distributed securely. So we accept <b>computational security</b>.</p>
+
+<h2>7. AES and block ciphers</h2>
+<!--D:AES-->
+<p><b>D_K(E_K(M)) = M; confidentiality only.</b> Block ciphers encrypt n-bit blocks, not letters (~6 bits), hiding letter structure. DES (56-bit key) falls to brute force; <b>use AES</b>. AES assumes the key is <b>already shared</b>: the key distribution problem.</p>
+<!--D:AESROUNDS-->
+<p class="x">SubBytes = substitution (confusion); ShiftRows + MixColumns = mixing (diffusion); AddRoundKey = XOR in round key.</p>
+
+<h2>8. Modes of operation (messages longer than one block)</h2>
+<!--D:MODES-->
+<ul>
+<li><b>ECB: never use it.</b> P1 = P2 gives C1 = C2. It's deterministic, so identical blocks give identical ciphertext and patterns leak (the image outline survives AES-256). It's the same flaw as Vigenère.</li>
+<li><b>CBC:</b> C_i = AES_K(P_i XOR C_(i−1)), C_0 = IV. The IV randomizes block 1 and chaining spreads it to every block. The IV is public and sent with C, so it must be random for each message and not attacker-controlled; a predictable IV is roughly ECB again. CBC gives <b>confidentiality only</b>: flipping ciphertext bits changes the plaintext predictably.</li>
+<li><b>GCM: use it.</b> AES-GCM is authenticated encryption (AEAD), giving confidentiality <b>plus</b> integrity.</li>
+<li><b>AI module:</b> LLM code like <i>AES.new(b'mysecretkey12345', AES.MODE_ECB)</i> has two bugs: a <b>hardcoded key</b> and <b>ECB</b>. Fix: use a random key stored outside the code, plus AES-GCM. Testing it: a round-trip decrypt test won't catch ECB, but encrypting two identical blocks and checking that the ciphertexts differ will.</li>
+</ul>
+
+<h2>9. Public-key crypto: the idea</h2>
+<p>Sending K over the network hands it to Eve. Instead, Bob publishes a <b>public key</b>, which works like a padlock: anyone can lock a message with it. Only his <b>private key</b> unlocks it, and that key never leaves him. <b>No secret travels.</b> Going from private key to public key is fast; going back is infeasible (a <b>one-way problem</b>). For example, 13 × 17 = 221 is easy, but 221 = ? × ? is hard (real primes: 300+ digits).</p>
+<table><colgroup><col style="width:30%"><col style="width:45%"><col style="width:25%"></colgroup>
+<tr><th>Hard problem</th><th>Given → find</th><th>Used by</th></tr>
+<tr><td>Factoring</td><td>N = p×q → find p, q</td><td>RSA</td></tr>
+<tr><td>Discrete logarithm</td><td>g^x mod p → find x</td><td>Diffie-Hellman</td></tr>
+<tr><td>Elliptic-curve discrete log</td><td>the same puzzle on a curve</td><td>ECDH, ECDSA</td></tr></table>
+
+<h2>10. Diffie-Hellman (1976): agree on a key in public</h2>
+<!--D:DH-->
+<p>DH doesn't encrypt anything; AES then uses the agreed key. Both sides end up equal because (g^b)^a = (g^a)^b = g^(ab). Security comes from the <b>discrete log</b> problem. Without authentication, Mallory can run one DH exchange with each side (MITM). <span class="x">Ephemeral DH (ECDHE) gives forward secrecy: a server key stolen later can't decrypt past sessions.</span></p>
+
+<h2>11. RSA (1977) and ECC</h2>
+<div class="box">
+<p><b>Keys:</b> n = p×q; φ = (p−1)(q−1); choose e and d with (e×d) mod φ = 1. <b>Public (n, e); private d.</b> <b>Encrypt:</b> C = M^e mod n. <b>Decrypt:</b> M = C^d mod n.</p>
+<p style="margin:0">Example: p = 11, q = 7 → n = 77, φ = 60, e = 37, d = 13. M = 15 → C = 15³⁷ mod 77 = <b>71</b> → 71¹³ mod 77 = <b>15</b>. To find d, Eve has to factor 77.</p></div>
+<p>RSA needs no back-and-forth (DH builds the key together) and can also sign. Key sizes: 768-bit was factored in 2009, 1024-bit is inadequate, <b>2048-bit is the minimum</b>, and quantum computers would break it. RSA is slow, so it's never used for bulk data. <b>ECC</b> is built on the curve point-adding problem; it's easy forward and hard to undo, with much smaller keys (256-bit ≈ 3072-bit RSA). It's the default on phones and in HTTPS, Signal and SSH.</p>
+
+<h2>12. Hybrid encryption</h2>
+<p><b>Hybrid (TLS, PGP): why not RSA for everything?</b> It's thousands of times slower than AES, handles at most ~245 bytes per operation (2048-bit key), and a fresh K per message limits the damage if one leaks.</p>
+<!--D:HYBRID-->
+
+<h2>13. Machine-in-the-middle (MITM)</h2>
+<!--D:MITM-->
+<p><b>Fixes:</b> (1) verify the key <b>out of band</b>: in person, or by reading the <b>fingerprint</b> aloud over the phone. (2) Have a <b>trusted third party sign</b> the key, so a swapped key fails verification. That's the basis of the web of trust, CAs and TLS.</p>
+
+<h2>14. Hashes, HMAC, signatures</h2>
+<p>A <b>hash</b> takes input of any length and outputs a <b>fixed-length</b> fingerprint (MD5: 128 bits / 32 hex characters). It has no key. Three required properties: (1) <b>deterministic</b>: the same input always gives the same hash; (2) <b>avalanche</b>: changing 1 bit changes the whole output ("security" and "Security" share nothing); (3) <b>collision resistant</b>: you can't find x ≠ y with H(x) = H(y). "Broken" means a collision has been found. <span class="x">Also preimage resistance: given h, you can't find x.</span></p>
+<table><colgroup><col style="width:15%"><col style="width:24%"><col style="width:10%"><col style="width:23%"><col style="width:28%"></colgroup>
+<tr><th>Scheme</th><th>Alice computes</th><th>Sends</th><th>Bob checks</th><th>Mallory changes M → M′</th></tr>
+<tr><td>Plain hash</td><td>h = H(M)</td><td>M, h</td><td>H(M) == h ?</td><td>recomputes H(M′), so Bob is <b>fooled</b></td></tr>
+<tr><td>HMAC</td><td>T = HMAC(K, M)</td><td>M, T</td><td>HMAC(K, M) == T ?</td><td>has no K, can't forge a tag, so she's <b>caught</b></td></tr>
+<tr><td>Signature</td><td>σ = E_S_alice(H(M))</td><td>M, σ</td><td>D_P_alice(σ) == H(M) ?</td><td>has no S_alice, so the old σ fails and she's <b>caught</b></td></tr></table>
+<p><b>HMAC</b> mixes a shared secret into the hash, giving integrity plus authenticity but no non-repudiation. <b>Signature:</b> only S_alice could produce it, and anyone can verify it with P_alice, which also gives non-repudiation. M is hashed first because the hash is small and fixed-size.</p>
+<p>Public-key encryption lacks authentication and signatures lack confidentiality, so protocols <b>sign, then encrypt</b>. A signature is only as good as your confidence that P_alice really is Alice's key.</p>
+
+<h2>15. Trust: web of trust vs. certificate authorities</h2>
+<table><colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+<tr><th>Web of trust (PGP / GPG)</th><th>Certificate authorities (TLS PKI)</th></tr>
+<tr><td>People sign each other's keys after meeting face to face. You trust a key if people you trust vouched for it.</td><td>CAs verify identity and sign keys (for a fee). The OS/browser ships with about 200 trusted root keys.</td></tr>
+<tr><td>+ No central authority to compromise or coerce<br>− Scales badly: if no friend knows Fred, you can't verify him</td><td>+ Scales to the whole web<br>− You trust all ~200 CAs, and any of them can sign any domain</td></tr></table>
+<!--D:PKI-->
+<p><b>A self-signed cert</b> (made with openssl) isn't signed by a trusted CA, so browsers show a warning. <b>To become a CA:</b> make a self-signed root, get browsers to ship it, and guard its private key. <b>A CA's main job</b> is verifying that the buyer controls the domain. Other terms: DV / EV = domain / extended validation; X.509 = the certificate format; mTLS = both sides present certificates.</p>
+
+<h2>16. TLS</h2>
+<p>TLS provides confidentiality, integrity and authentication between client and server. It sits <b>between the transport and application layers</b> (so apps must be TLS-aware). It began as Netscape's <b>SSL</b> (1995, insecure); TLS is defined by an RFC (1999), and HTTPS is HTTP over TLS. The server's public key is used to negotiate a <b>session key</b> that encrypts all traffic, and the server's cert is validated through the CA's signature.</p>
+<p><b>The client checks the cert chain:</b> (1) the DNS name matches the cert's common name (CN); (2) no cert is expired; (3) the CA signatures are valid; (4) the root is in the trusted key store; (5) no cert is revoked.</p>
+<!--D:TLS-->
+
+<h2>17. Key compromise, expiration, revocation</h2>
+<p>A stolen server key lets the attacker <b>MITM future connections</b> and <b>decrypt recorded past traffic</b>; a new cert alone doesn't fix it.</p>
+<ul>
+<li><b>Expiration</b> (the simplest defense): every cert has a "Not Before / Not After" window, and a stolen key only works until it expires. Short lifetimes are best, but many certs last years. <span class="x">Let's Encrypt certs last 90 days.</span></li>
+<li><b>Revocation:</b> the owner revokes the cert, the CA lists it, and clients must check and <b>reject</b> revoked certs. <b>CRL</b> (Certificate Revocation List): a CA-signed list of revoked serial numbers, with its URL inside each cert. <span class="x">Lists get big and stale.</span> <b>OCSP</b> (Online Certificate Status Protocol): <span class="x">the client asks the CA about one cert in real time. Downsides: latency, privacy (CA sees your sites), soft-fail.</span></li>
+</ul>
+</body></html>
