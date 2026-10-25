@@ -65,6 +65,7 @@ private-keys-v1.d/
 # Password cracking (P3) — wordlists are enormous, and cracked output is
 # effectively a pile of plaintext passwords.
 wordlists/
+wordlist.txt
 rockyou*
 *.pot
 *.potfile
