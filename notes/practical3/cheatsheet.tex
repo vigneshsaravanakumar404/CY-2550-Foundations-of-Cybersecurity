@@ -1,0 +1,397 @@
+% CY2550 Practical 3 - Cheat Sheet
+% Compile: pdflatex cheatsheet.tex   (or use Overleaf)
+% 6 pages, Letter, 0.75in margins, 10pt body
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{hyperref}
+
+% ---- colors ----
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{F0F0F0}
+\definecolor{code}{HTML}{B2122A}
+\definecolor{muted}{HTML}{555555}
+
+% ---- links ----
+\hypersetup{colorlinks=true, urlcolor=accent, linkcolor=accent}
+
+% ---- headings tight ----
+\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+
+% ---- list spacing ----
+\setlist{nosep,leftmargin=*,labelindent=0pt,itemsep=1pt,topsep=1pt}
+
+% ---- fancy header ----
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{muted}CY2550 \textbf{Practical 3}: Hashes, Cracking, Vault}
+\fancyhead[R]{\footnotesize\color{muted}p.\thepage}
+\fancyfoot[C]{}
+
+% ---- shortcuts ----
+\newcommand{\code}[1]{\texttt{\textcolor{code}{#1}}}
+\newcommand{\key}[1]{\textbf{#1}}
+\newcommand{\tip}[1]{\textit{\textcolor{muted}{#1}}}
+
+\begin{document}
+
+% =====================================================================
+% PAGE 1: HASH IDENTIFICATION  +  PRACTICE Q1-Q2 WALKTHROUGH
+% =====================================================================
+\section*{1. Hash Identification by Sight}
+
+\begin{tabularx}{\linewidth}{@{}l l l l X@{}}
+\toprule
+\textbf{Hash} & \textbf{Length} & \textbf{Prefix} & \textbf{\code{-m}} & \textbf{How to spot} \\
+\midrule
+raw MD5        & 32 hex & none & 0    & 32 chars, hex only, no \code{\$}  \\
+raw SHA-1      & 40 hex & none & 100  & 40 chars, hex only, no \code{\$}  \\
+raw SHA-256    & 64 hex & none & 1400 & 64 chars, hex only, no \code{\$}  \\
+raw SHA-512    & 128 hex & none & 1700 & 128 chars, hex only  \\
+NTLM           & 32 hex & none & 1000 & same length as MD5 \tip{(context)} \\
+md5crypt       & $\sim$34 & \code{\$1\$} & 500  & \code{\$1\$salt\$hash}  \\
+sha256crypt    & $\sim$55 & \code{\$5\$} & 7400 & \code{\$5\$rounds=...\$...}  \\
+sha512crypt    & $\sim$98 & \code{\$6\$} & 1800 & \code{\$6\$salt\$hash} (longest crypt)  \\
+bcrypt         & 60     & \code{\$2a/\$2b/\$2y\$} & 3200 & \code{\$2b\$12\$...} cost=12  \\
+Argon2         & varies & \code{\$argon2i/\$argon2id} & 34000 & modern KDF  \\
+scrypt         & varies & \code{\$7\$} / \code{SCRYPT:} & 8900 & memory-hard \\
+PBKDF2-SHA256  & varies & \code{sha256:iters:...} & 10900 & Django-style  \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Trick: when counting hex, strip the salt first}
+Everything \emph{after} the final \code{\$} is the hash body. Before it is \code{\$id\$[rounds=\dots\$]salt\$}. If the string has \textbf{no \code{\$}}, it is a raw digest -- count the hex chars.
+
+\section*{2. Part A walkthrough -- Your evidence samples}
+
+\begin{tabularx}{\linewidth}{@{}l l l l X@{}}
+\toprule
+\textbf{File} & \textbf{Shape} & \textbf{Verdict} & \textbf{Salted?} & \textbf{Why} \\
+\midrule
+sample-01 & \code{\$2b\$12\$IPssS...Fcq} (60) & bcrypt           & \key{YES} & bcrypt always salts; cost 12 \\
+sample-02 & \code{a54a...b840} (32 hex)        & raw MD5          & no        & no prefix, 32 hex $\Rightarrow$ MD5 \\
+sample-03 & \code{ce24...6551} (40 hex)        & raw SHA-1        & no        & no prefix, 40 hex $\Rightarrow$ SHA-1 \\
+sample-04 & \code{397a...b928} (64 hex)        & raw SHA-256      & no        & no prefix, 64 hex $\Rightarrow$ SHA-256 \\
+sample-05 & \code{\$1\$m52/NeJV\$...}          & md5crypt         & \key{YES} & \code{\$1\$} + salt before 2nd \code{\$} \\
+sample-06 & \code{\$6\$wPHQ...\$...}           & sha512crypt      & \key{YES} & \code{\$6\$} + salt before 2nd \code{\$} \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+  \item \key{Q1 (raw MD5):} the 32-hex one $\rightarrow$ \code{sample-02}.
+  \item \key{Q2 (three salted):} the ones with \code{\$id\$salt\$} shape $\rightarrow$ \code{sample-01 sample-05 sample-06}.
+  \item \key{Q6 (SHA-256 mode):} \code{-m 1400}. Same mode is reused for Part B.
+\end{itemize}
+
+\tip{Rule of thumb: a leading \code{\$} nearly always means the hash is salted and iterated. Raw hex = fast, unsalted, GPU-friendly.}
+
+\newpage
+% =====================================================================
+% PAGE 2: SPEED RANKING  +  BCRYPT COST  +  Q3/Q4/Q5
+% =====================================================================
+\section*{3. Cracking speed on a modern GPU}
+
+Order of magnitude on an RTX-class card. Numbers are rough; the \emph{ordering} is what matters.
+
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+\textbf{Algorithm} & \textbf{H/s (rough)} & \textbf{Why that fast / slow} \\
+\midrule
+raw MD5       & $\sim$50--100 GH/s & tiny, 1 round, GPU-friendly, no salt \\
+raw SHA-1     & $\sim$20--40 GH/s  & slightly larger state than MD5 \\
+raw SHA-256   & $\sim$5--15 GH/s   & bigger state, more rounds \\
+NTLM          & $\sim$100 GH/s     & 1 pass of MD4, often fastest \\
+md5crypt (\$1\$)  & $\sim$5--10 MH/s  & 1000 iterations + salt \\
+sha512crypt (\$6\$) & $\sim$0.5--2 MH/s & 5000 iterations default, larger digest \\
+bcrypt \$2b\$12\$    & $\sim$20--50 kH/s & $2^{12}=4096$ Blowfish setups per guess \\
+Argon2        & $\sim$1--10 kH/s   & memory-hard, GPU-hostile \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Q5 ranking (fastest $\rightarrow$ slowest)}
+\code{sample-02 (MD5) $\rightarrow$ sample-03 (SHA-1) $\rightarrow$ sample-04 (SHA-256) $\rightarrow$ sample-05 (md5crypt) $\approx$ sample-06 (sha512crypt) $\rightarrow$ sample-01 (bcrypt)}
+
+\tip{The handout accepts near-equal orderings between md5crypt and sha512crypt. Everything else is a clear tier jump.}
+
+\subsection*{Q4 longest wall-clock}
+\key{sample-01 (bcrypt).} bcrypt deliberately costs $2^{\text{cost}}$ Blowfish key setups per guess. Even against GPUs it is the slowest of the list by orders of magnitude.
+
+\section*{4. bcrypt cost factor (Q3)}
+
+\begin{itemize}
+  \item \code{\$2b\$12\$} $\rightarrow$ the \key{12} is the \key{cost factor} (a.k.a. \textbf{work factor} / log2 rounds).
+  \item Each guess runs $2^{\text{cost}}$ Blowfish key setups: cost 12 $\rightarrow$ 4096 setups, cost 14 $\rightarrow$ 16384.
+  \item \key{Q3\_cost answer:} ``cost factor'' (also accepted: ``work factor'', ``rounds'', ``iteration count'').
+  \item \key{Q3\_direction answer:} \key{slower.} Going 12$\rightarrow$14 is $4\times$ the work per guess ($2^2$).
+  \item Defenders raise cost over time to keep bcrypt painful as GPUs get faster. Attacker's throughput halves for every +1.
+\end{itemize}
+
+\section*{5. Why salts matter (one-liner you can repeat)}
+
+\begin{itemize}
+  \item A \key{salt} is a random per-user string mixed into the hash input.
+  \item It kills \key{rainbow tables} (one precomputed table no longer works for everyone).
+  \item It forces attackers to crack each user's hash \emph{individually}.
+  \item Salts are \key{not secret}; they are stored next to the hash.
+  \item Salts do \key{not} slow down a single-user attack by much -- that is what \key{iterations} / \key{cost factor} do.
+\end{itemize}
+
+\newpage
+% =====================================================================
+% PAGE 3: HASHCAT -- MODES, FLAGS, PART B WALKTHROUGH
+% =====================================================================
+\section*{6. Hashcat essentials}
+
+\subsection*{Attack modes (\code{-a})}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Flag} & \textbf{Name} & \textbf{Use when} \\
+\midrule
+\code{-a 0} & Dictionary (straight) & Have a wordlist. \key{Default.} \\
+\code{-a 1} & Combinator            & Join two wordlists word by word. \\
+\code{-a 3} & Brute-force / Mask    & Known pattern e.g. \code{?l?l?l?l?d?d}. \\
+\code{-a 6} & Hybrid wordlist+mask  & \code{Password} + \code{?d?d?d}. \\
+\code{-a 7} & Hybrid mask+wordlist  & \code{?d?d?d} + \code{Password}. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Mask charsets}
+\code{?l} lower \quad \code{?u} upper \quad \code{?d} digit \quad \code{?s} symbol \quad \code{?a} all \quad \code{?h} hex-low \quad \code{?H} hex-up \quad \code{?b} byte
+
+\subsection*{Common hash modes (\code{-m})}
+\code{0}=MD5 \quad \code{100}=SHA-1 \quad \code{1400}=SHA-256 \quad \code{1700}=SHA-512 \quad \code{1000}=NTLM \quad \code{500}=md5crypt \quad \code{1800}=sha512crypt \quad \code{3200}=bcrypt \quad \code{13600}=WinZip \quad \code{17200}=PKZIP
+
+\subsection*{The commands you will actually type}
+\begin{itemize}
+  \item \code{hashcat --version}
+  \item \code{hashcat --help | less}  \tip{\quad grep for your mode}
+  \item \code{hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt}
+  \item \code{hashcat -m 1400 -a 0 target.hash rockyou.txt -r /usr/share/hashcat/rules/best64.rule}
+  \item \code{hashcat -m 1400 target.hash --show}   \tip{\quad print already-cracked results}
+  \item \code{hashcat -m 1400 target.hash --restore}
+  \item \code{hashcat -m 1400 target.hash --potfile-path=\~{}/.hashcat.pot}
+  \item Status keys while running: \key{s}=status, \key{p}=pause, \key{r}=resume, \key{q}=quit.
+\end{itemize}
+
+\section*{7. Part B -- Cracking \code{target.hash} and opening the vault}
+
+\begin{enumerate}
+  \item \key{Identify.} \code{cat \~{}/practical3c/crack/target.hash} \tip{64 hex chars, no \$ $\Rightarrow$ raw SHA-256, mode 1400.}
+  \item \key{Straight pass (quick smoke test).} \\
+        \code{cd \~{}/practical3c/crack} \\
+        \code{hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt}
+  \item \key{Rules (medium tier -- the hint says you need this).} \\
+        \code{hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt \textbackslash} \\
+        \code{~~~~-r /usr/share/hashcat/rules/best64.rule}
+  \item If \key{Status: Exhausted}, try another rule file: \\
+        \code{ls /usr/share/hashcat/rules/} \\
+        Good next picks: \code{rockyou-30000.rule}, \code{d3ad0ne.rule}, \code{dive.rule}, \code{T0XlC.rule}.
+  \item \key{Show the plaintext.} \code{hashcat -m 1400 target.hash --show} \\
+        Output format: \code{<hash>:<password>}. The \key{password} is your \key{B1} answer.
+  \item \key{Open the vault.} \code{unzip -P 'THE\_PASSWORD' vault.zip} \tip{\quad quote it in case of symbols}
+  \item \code{cat token.txt} $\rightarrow$ grab the 16-hex \key{FORENSICS LAB TOKEN} value. That is \key{B2}.
+\end{enumerate}
+
+\tip{If \code{unzip -P} fails with ``incorrect password'', run \code{hashcat ... --show} again -- do not type the password from memory.}
+
+\newpage
+% =====================================================================
+% PAGE 4: JOHN THE RIPPER  +  TROUBLESHOOTING
+% =====================================================================
+\section*{8. John the Ripper (if you use john instead of hashcat)}
+
+\subsection*{Basic flow}
+\begin{itemize}
+  \item \code{john --list=formats | grep -i sha256}
+  \item \code{john --format=raw-sha256 --wordlist=/usr/share/wordlists/rockyou.txt target.hash}
+  \item With rules: \code{john --format=raw-sha256 --wordlist=rockyou.txt --rules=Best64 target.hash}
+  \item Show cracked: \code{john --show --format=raw-sha256 target.hash}
+  \item Status / resume: \code{john --status}  \quad  \code{john --restore}
+  \item Session reset (fresh crack): \code{rm \~{}/.john/john.pot}
+\end{itemize}
+
+\subsection*{Common john formats}
+\code{raw-md5} \quad \code{raw-sha1} \quad \code{raw-sha256} \quad \code{raw-sha512} \quad \code{nt} \quad \code{md5crypt} \quad \code{sha512crypt} \quad \code{bcrypt} \quad \code{zip} \quad \code{pkzip} \quad \code{rar5} \quad \code{7z}
+
+\subsection*{Zip $\rightarrow$ john hash}
+\begin{itemize}
+  \item \code{zip2john vault.zip > vault.hash}
+  \item \code{john --wordlist=rockyou.txt vault.hash}
+  \item \code{john --show vault.hash}
+\end{itemize}
+
+\section*{9. Showing already-cracked hashes (hint \#3)}
+
+Both tools keep a \key{potfile} that caches every crack. Re-running against the same hash hits the cache -- you may see ``All hashes found in potfile''. To \key{display} what is cached:
+
+\begin{itemize}
+  \item hashcat: \code{hashcat -m <mode> <hashfile> --show}
+  \item john: \code{john --show --format=<fmt> <hashfile>}
+  \item Potfile paths: \code{\~{}/.local/share/hashcat/hashcat.potfile}, \code{\~{}/.john/john.pot}.
+  \item Start over: delete the potfile, or pass \code{--potfile-disable} to hashcat.
+\end{itemize}
+
+\section*{10. Troubleshooting cheats}
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Symptom} & \textbf{Fix} \\
+\midrule
+\code{Status: Exhausted}        & Add a bigger rule file; try hybrid \code{-a 6}/\code{-a 7}; try a different wordlist. \\
+\code{Separator unmatched}      & Hash file has stray CRLFs or extra whitespace. \code{dos2unix target.hash}. \\
+\code{No hashes loaded}         & Wrong \code{-m}. Re-check length / prefix. \\
+\code{Token length exception}   & bcrypt / crypt string got truncated. Make sure the full line is in the file. \\
+\code{Already cracked}          & \code{--show} to print it; or delete potfile to re-run. \\
+GPU 0\% util, CPU pegged        & Running CPU-only build; try \code{-D 2} (GPU) or install OpenCL. \\
+\code{incorrect password} (unzip) & Re-copy from \code{--show} -- shell may be eating a \code{\$} or \code{!}. Quote with single quotes. \\
+\code{bad CRC} after unzip      & Vault opened with wrong password; the password you tried \emph{happened} to decrypt header. \\
+\bottomrule
+\end{tabularx}
+
+\section*{11. Rockyou + rules -- the daily driver}
+\begin{itemize}
+  \item \code{/usr/share/wordlists/rockyou.txt} is $\approx 14$M lines, sorted by real-world frequency.
+  \item If gzipped: \code{sudo gunzip /usr/share/wordlists/rockyou.txt.gz}.
+  \item \code{best64.rule} ($\approx 64$ transforms) is the standard fast rule set.
+  \item \code{wc -l rockyou.txt} to size it; \code{head rockyou.txt} to confirm it is plaintext.
+\end{itemize}
+
+\newpage
+% =====================================================================
+% PAGE 5: SALTS / KDFs / CONCEPTS LIKELY ON EXAM
+% =====================================================================
+\section*{12. Concepts the practical loves to quiz}
+
+\subsection*{Hash function properties}
+\begin{itemize}
+  \item \key{Pre-image resistance}: given $h$, hard to find $m$ with $H(m)=h$.
+  \item \key{Second pre-image resistance}: given $m_1$, hard to find $m_2 \ne m_1$ with $H(m_1)=H(m_2)$.
+  \item \key{Collision resistance}: hard to find \emph{any} $m_1 \ne m_2$ with $H(m_1)=H(m_2)$.
+  \item \key{Deterministic}, \key{fixed-size output}, \key{avalanche effect}.
+  \item \key{Broken} for collisions: MD5, SHA-1. Fine for passwords only when wrapped in a KDF.
+\end{itemize}
+
+\subsection*{Password storage done right}
+\begin{itemize}
+  \item \key{Never} store plaintext.
+  \item \key{Never} use raw MD5/SHA-1/SHA-256 for passwords -- too fast on GPUs.
+  \item Use a \key{password-hashing KDF}: bcrypt, scrypt, Argon2id, PBKDF2.
+  \item Each stored record: \code{algo \$ cost \$ salt \$ hash}.
+  \item Tune cost so one guess takes $\sim$250\,ms on your server.
+  \item Add a \key{pepper} (server-side secret) if you can keep it secret.
+\end{itemize}
+
+\subsection*{Attack taxonomy}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Attack} & \textbf{What it does} \\
+\midrule
+Brute force          & Try every candidate in a keyspace. Mask attack is the targeted form. \\
+Dictionary           & Try words from a wordlist. Rockyou + rules dominates. \\
+Rule-based           & Mutate wordlist words (append digits, leet-speak, capitalize). \\
+Hybrid               & Wordlist + mask or mask + wordlist. \\
+Rainbow table        & Precomputed hash $\rightarrow$ plaintext tables. \key{Beaten by salt.} \\
+Credential stuffing  & Reuse leaked \code{user:pass} pairs on another site. \\
+Online guessing      & Rate-limited at the login endpoint. \\
+Offline guessing     & Attacker has the hash file; limited only by GPU budget. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Why a KDF beats a plain hash}
+\begin{enumerate}
+  \item \key{Slow.} Deliberately expensive per guess (iterations, memory).
+  \item \key{Salted.} Stops precomputation and shared-work attacks.
+  \item \key{Tunable.} Raise cost over time without changing the schema.
+  \item \key{Memory-hard} (scrypt / Argon2) ruins GPU/ASIC speed advantages.
+\end{enumerate}
+
+\subsection*{Vocabulary quick hits}
+\begin{itemize}
+  \item \key{Entropy} (bits): $\log_2(\text{keyspace})$. A \code{?l?l?l?l?l?l?l?l} password = $\log_2(26^8) \approx 37.6$ bits.
+  \item \key{Keyspace}: total number of candidates in a mask / brute force.
+  \item \key{Potfile}: cache of \code{hash:plaintext} pairs for both hashcat and john.
+  \item \key{HMAC}: keyed hash, used for integrity, \emph{not} for password storage directly.
+  \item \key{MAC}: Message Authentication Code -- authenticity, not confidentiality.
+\end{itemize}
+
+\newpage
+% =====================================================================
+% PAGE 6: FINAL CHECKLIST + ANSWER SKELETON + ZIP RECIPES
+% =====================================================================
+\section*{13. Encrypted archive recipes (hint \#5: unzipping a vault)}
+
+\subsection*{ZIP (classic PKZIP or AES)}
+\begin{itemize}
+  \item Inspect without extracting: \code{unzip -l vault.zip}
+  \item Check if encrypted: \code{unzip -v vault.zip} shows ``encrypted'' or a \code{*} flag.
+  \item Try a password: \code{unzip -P 'PASSWORD' vault.zip} \tip{quote to protect \$, !, \&}
+  \item Extract to a subdir: \code{unzip -P 'PWD' vault.zip -d out/}
+  \item Make hashcat/john hash: \code{zip2john vault.zip > vault.hash}
+  \item Mode numbers: \code{-m 17200} PKZIP, \code{-m 13600} WinZip (AES).
+\end{itemize}
+
+\subsection*{Other common archives (just in case)}
+\begin{itemize}
+  \item 7-zip: \code{7z x -p'PWD' vault.7z}  \quad  \code{7z2john vault.7z > vault.hash} (\code{-m 11600})
+  \item RAR5: \code{unrar x -p'PWD' vault.rar}  \quad  \code{rar2john} (\code{-m 13000})
+  \item PDF: \code{pdf2john.pl vault.pdf > vault.hash} (\code{-m 10500}+ depending on version)
+  \item Office: \code{office2john.py secret.docx > secret.hash} (\code{-m 9400}+)
+\end{itemize}
+
+\section*{14. Pre-flight checklist for Oct 27}
+
+\begin{itemize}
+  \item[$\square$] SSH works: \code{ssh saravanakumar.vi@10.201.8.150}
+  \item[$\square$] \code{cd \~{}/practical3c \&\& ls} -- see \code{answers.txt}, \code{crack/}, \code{evidence/}.
+  \item[$\square$] Confirm tools: \code{which hashcat john unzip zip2john}
+  \item[$\square$] Confirm wordlist: \code{ls -lh /usr/share/wordlists/rockyou.txt}
+  \item[$\square$] Confirm rules: \code{ls /usr/share/hashcat/rules/best64.rule}
+  \item[$\square$] GPU vs CPU: \code{hashcat -I} (prints devices). Expect CPU-only on a classroom VM.
+  \item[$\square$] Edit \code{answers.txt} with \code{nano} or \code{vim}; keep the \code{Qx:} prefix on each line.
+\end{itemize}
+
+\section*{15. Answer skeleton (fill as you go)}
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Line} & \textbf{What goes there} \\
+\midrule
+\code{Q1:}           & filename of the raw MD5 (32 hex)              \\
+\code{Q2:}           & three salted filenames, space-separated       \\
+\code{Q3\_cost:}     & \texttt{cost factor} (or \texttt{work factor}) \\
+\code{Q3\_direction:} & \texttt{slower}                              \\
+\code{Q4:}           & bcrypt sample filename                        \\
+\code{Q5:}           & six filenames, fastest $\rightarrow$ slowest  \\
+\code{Q6:}           & \texttt{1400}                                 \\
+\code{B1:}           & plaintext password from \code{--show}         \\
+\code{B2:}           & 16 hex chars from \code{token.txt}            \\
+\bottomrule
+\end{tabularx}
+
+\section*{16. If you panic -- 60-second recovery}
+\begin{enumerate}
+  \item Breathe. \code{cat questions.txt} again.
+  \item \code{cat evidence/sample-0?} -- just count hex and look for \code{\$}.
+  \item For Part B: \code{hashcat -m 1400 target.hash --show}. If it prints the password, you are done crackling; go straight to \code{unzip -P}.
+  \item Still stuck on hashcat exhausted? Switch rules: \code{-r /usr/share/hashcat/rules/d3ad0ne.rule} or \code{dive.rule}.
+  \item Still stuck? Try john: \code{john --format=raw-sha256 --wordlist=rockyou.txt --rules=Jumbo target.hash}.
+\end{enumerate}
+
+\begin{center}
+\textit{\textcolor{muted}{Good luck. Trust the triage, not the panic. --- Vignesh}}
+\end{center}
+
+\end{document}
