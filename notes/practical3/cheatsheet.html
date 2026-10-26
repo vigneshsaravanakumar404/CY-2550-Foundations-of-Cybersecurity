@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CY2550 Practical 3 Cheat Sheet</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in; }
+  :root {
+    --accent: #1F4E79;
+    --code:   #B2122A;
+    --muted:  #555;
+    --rule:   #D4D4D4;
+    --soft:   #F3F5F8;
+    --fg:     #111;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; color: var(--fg); }
+  body {
+    font-family: "Charter", "Georgia", "Times New Roman", serif;
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+  h1, h2, h3 { font-family: "Helvetica Neue", "Arial", sans-serif; color: var(--accent); margin: 0; }
+  h1 { font-size: 14pt; }
+  h2 { font-size: 11.5pt; margin: 8pt 0 2pt; border-bottom: 1px solid var(--rule); padding-bottom: 1pt; }
+  h3 { font-size: 10.5pt; color: #000; margin: 5pt 0 1pt; }
+  p  { margin: 2pt 0; }
+  ul, ol { margin: 2pt 0 3pt 16pt; padding: 0; }
+  li { margin: 0.5pt 0; }
+  code, .mono { font-family: "JetBrains Mono", "Consolas", "Menlo", monospace; color: var(--code); font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 4pt; font-size: 9pt; }
+  th, td { text-align: left; padding: 2pt 4pt; vertical-align: top; border-bottom: 0.5pt solid var(--rule); }
+  th { color: var(--accent); border-bottom: 1pt solid var(--accent); font-family: "Helvetica Neue", sans-serif; }
+  td.key { font-family: "JetBrains Mono", "Consolas", monospace; color: var(--code); font-size: 9pt; white-space: nowrap; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .tip { color: var(--muted); font-style: italic; }
+  .box {
+    background: var(--soft);
+    border-left: 3px solid var(--accent);
+    padding: 4pt 7pt;
+    margin: 3pt 0;
+    font-size: 9.5pt;
+  }
+  .hdr {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1.5pt solid var(--accent);
+    padding-bottom: 2pt; margin-bottom: 4pt;
+  }
+  .hdr .sub { color: var(--muted); font-size: 9pt; }
+  .two { column-count: 2; column-gap: 14pt; }
+  .two > * { break-inside: avoid; }
+  .pill { display: inline-block; padding: 0 4pt; border: 0.5pt solid var(--accent); border-radius: 3pt; color: var(--accent); font-size: 8.5pt; margin-right: 2pt; font-family: "Helvetica Neue", sans-serif; }
+  .cmd { font-family: "JetBrains Mono", "Consolas", monospace; color: var(--code); font-size: 9pt; background: var(--soft); padding: 1pt 4pt; display: block; margin: 1pt 0; white-space: pre-wrap; word-break: break-all; }
+  .kw { font-weight: bold; }
+  footer { color: var(--muted); font-size: 8.5pt; text-align: center; margin-top: 6pt; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <div class="hdr">
+    <h1>CY2550 Practical 3 — Hashes, Cracking, Vault</h1>
+    <span class="sub">Cheat sheet · page 1 / 6</span>
+  </div>
+
+  <h2>1 · Hash identification by sight</h2>
+  <table>
+    <tr><th>Hash</th><th>Length</th><th>Prefix</th><th>-m</th><th>How to spot</th></tr>
+    <tr><td>raw MD5</td><td>32 hex</td><td>—</td><td class="key">0</td><td>32 chars, hex only, no $</td></tr>
+    <tr><td>raw SHA-1</td><td>40 hex</td><td>—</td><td class="key">100</td><td>40 chars, hex only, no $</td></tr>
+    <tr><td>raw SHA-256</td><td>64 hex</td><td>—</td><td class="key">1400</td><td>64 chars, hex only, no $</td></tr>
+    <tr><td>raw SHA-512</td><td>128 hex</td><td>—</td><td class="key">1700</td><td>128 chars, hex only</td></tr>
+    <tr><td>NTLM</td><td>32 hex</td><td>—</td><td class="key">1000</td><td>same length as MD5 — use context</td></tr>
+    <tr><td>md5crypt</td><td>~34</td><td class="key">$1$</td><td class="key">500</td><td><code>$1$salt$hash</code></td></tr>
+    <tr><td>sha256crypt</td><td>~55</td><td class="key">$5$</td><td class="key">7400</td><td><code>$5$rounds=…$…</code></td></tr>
+    <tr><td>sha512crypt</td><td>~98</td><td class="key">$6$</td><td class="key">1800</td><td><code>$6$salt$hash</code> (longest crypt)</td></tr>
+    <tr><td>bcrypt</td><td>60</td><td class="key">$2a/$2b/$2y$</td><td class="key">3200</td><td><code>$2b$12$…</code> → cost = 12</td></tr>
+    <tr><td>Argon2</td><td>varies</td><td class="key">$argon2id$</td><td class="key">34000</td><td>modern memory-hard KDF</td></tr>
+    <tr><td>scrypt</td><td>varies</td><td class="key">$7$ / SCRYPT:</td><td class="key">8900</td><td>memory-hard</td></tr>
+    <tr><td>PBKDF2-SHA256</td><td>varies</td><td class="key">sha256:iters:…</td><td class="key">10900</td><td>Django-style</td></tr>
+  </table>
+
+  <div class="box"><b>Trick:</b> everything <i>after</i> the final <code>$</code> is the hash body. Before it is <code>$id$[rounds=…$]salt$</code>. If there is <b>no</b> <code>$</code>, it is a raw digest — count the hex chars.</div>
+
+  <h2>2 · Part A walkthrough — your evidence samples</h2>
+  <table>
+    <tr><th>File</th><th>Shape</th><th>Verdict</th><th>Salted?</th><th>Why</th></tr>
+    <tr><td class="key">sample-01</td><td><code>$2b$12$IPssS…Fcq</code> (60)</td><td>bcrypt</td><td class="kw">YES</td><td>bcrypt always salts; cost 12</td></tr>
+    <tr><td class="key">sample-02</td><td><code>a54a…b840</code> (32 hex)</td><td>raw MD5</td><td>no</td><td>no prefix, 32 hex → MD5</td></tr>
+    <tr><td class="key">sample-03</td><td><code>ce24…6551</code> (40 hex)</td><td>raw SHA-1</td><td>no</td><td>no prefix, 40 hex → SHA-1</td></tr>
+    <tr><td class="key">sample-04</td><td><code>397a…b928</code> (64 hex)</td><td>raw SHA-256</td><td>no</td><td>no prefix, 64 hex → SHA-256</td></tr>
+    <tr><td class="key">sample-05</td><td><code>$1$m52/NeJV$…</code></td><td>md5crypt</td><td class="kw">YES</td><td><code>$1$</code> + salt before second $</td></tr>
+    <tr><td class="key">sample-06</td><td><code>$6$wPHQ…$…</code></td><td>sha512crypt</td><td class="kw">YES</td><td><code>$6$</code> + salt before second $</td></tr>
+  </table>
+
+  <h3>Direct Part A answers</h3>
+  <ul>
+    <li><span class="pill">Q1</span> raw MD5 → <code>sample-02</code></li>
+    <li><span class="pill">Q2</span> three salted → <code>sample-01 sample-05 sample-06</code></li>
+    <li><span class="pill">Q6</span> SHA-256 raw → <code>-m 1400</code> (same mode used in Part B)</li>
+  </ul>
+  <p class="tip">Rule of thumb: a leading <code>$</code> almost always means salted and iterated. Raw hex = fast, unsalted, GPU-friendly.</p>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <div class="hdr"><h1>Speed, bcrypt cost, salts</h1><span class="sub">page 2 / 6</span></div>
+
+  <h2>3 · Cracking speed on a modern GPU</h2>
+  <table>
+    <tr><th>Algorithm</th><th>H/s (rough)</th><th>Why that fast / slow</th></tr>
+    <tr><td>raw MD5</td><td>~50–100 GH/s</td><td>tiny digest, 1 round, GPU-friendly, no salt</td></tr>
+    <tr><td>raw SHA-1</td><td>~20–40 GH/s</td><td>slightly larger state than MD5</td></tr>
+    <tr><td>raw SHA-256</td><td>~5–15 GH/s</td><td>bigger state, more rounds</td></tr>
+    <tr><td>NTLM</td><td>~100 GH/s</td><td>one pass of MD4 — often the fastest</td></tr>
+    <tr><td>md5crypt ($1$)</td><td>~5–10 MH/s</td><td>1 000 iterations + salt</td></tr>
+    <tr><td>sha512crypt ($6$)</td><td>~0.5–2 MH/s</td><td>5 000 iterations default, larger digest</td></tr>
+    <tr><td>bcrypt $2b$12$</td><td>~20–50 kH/s</td><td>2<sup>12</sup> = 4 096 Blowfish setups per guess</td></tr>
+    <tr><td>Argon2</td><td>~1–10 kH/s</td><td>memory-hard, GPU-hostile</td></tr>
+  </table>
+
+  <h3>Q5 ranking (fastest → slowest)</h3>
+  <div class="box"><code>sample-02 (MD5) → sample-03 (SHA-1) → sample-04 (SHA-256) → sample-05 (md5crypt) ≈ sample-06 (sha512crypt) → sample-01 (bcrypt)</code>
+  <br><span class="tip">The handout accepts near-equal orderings between md5crypt and sha512crypt. Everything else is a clear tier jump.</span></div>
+
+  <h3>Q4 — longest wall-clock</h3>
+  <p><b>sample-01 (bcrypt).</b> bcrypt deliberately costs 2<sup>cost</sup> Blowfish key setups per guess. Even against GPUs it is orders of magnitude slower than the others.</p>
+
+  <h2>4 · bcrypt cost factor (Q3)</h2>
+  <ul>
+    <li><code>$2b$12$</code> → the <b>12</b> is the <b>cost factor</b> (a.k.a. work factor, log<sub>2</sub> rounds).</li>
+    <li>Each guess runs 2<sup>cost</sup> Blowfish key setups: cost 12 → 4 096, cost 14 → 16 384.</li>
+    <li><span class="pill">Q3_cost</span> answer: <b>cost factor</b> (also accepted: work factor, rounds, iteration count).</li>
+    <li><span class="pill">Q3_direction</span> answer: <b>slower</b>. 12 → 14 is 4× the work per guess (2<sup>2</sup>).</li>
+    <li>Defenders raise cost over time to keep bcrypt painful as GPUs get faster. Attacker throughput halves for every +1 to cost.</li>
+  </ul>
+
+  <h2>5 · Why salts matter — one-liner you can repeat</h2>
+  <ul>
+    <li>A <b>salt</b> is a random per-user string mixed into the hash input.</li>
+    <li>It kills <b>rainbow tables</b> — one precomputed table no longer works for everyone.</li>
+    <li>It forces attackers to crack each user's hash <i>individually</i>.</li>
+    <li>Salts are <b>not secret</b>; they are stored next to the hash.</li>
+    <li>Salts do <b>not</b> meaningfully slow a single-user attack — that is what <b>iterations / cost factor</b> do.</li>
+  </ul>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page">
+  <div class="hdr"><h1>Hashcat — modes, flags, Part B</h1><span class="sub">page 3 / 6</span></div>
+
+  <h2>6 · Hashcat essentials</h2>
+
+  <h3>Attack modes (<code>-a</code>)</h3>
+  <table>
+    <tr><th>Flag</th><th>Name</th><th>Use when</th></tr>
+    <tr><td class="key">-a 0</td><td>Dictionary (straight)</td><td>Have a wordlist. Default.</td></tr>
+    <tr><td class="key">-a 1</td><td>Combinator</td><td>Join two wordlists word by word.</td></tr>
+    <tr><td class="key">-a 3</td><td>Brute-force / Mask</td><td>Known pattern e.g. <code>?l?l?l?l?d?d</code>.</td></tr>
+    <tr><td class="key">-a 6</td><td>Hybrid word + mask</td><td><code>Password</code> + <code>?d?d?d</code></td></tr>
+    <tr><td class="key">-a 7</td><td>Hybrid mask + word</td><td><code>?d?d?d</code> + <code>Password</code></td></tr>
+  </table>
+
+  <h3>Mask charsets</h3>
+  <p><code>?l</code> lower · <code>?u</code> upper · <code>?d</code> digit · <code>?s</code> symbol · <code>?a</code> all · <code>?h</code> hex-low · <code>?H</code> hex-up · <code>?b</code> byte</p>
+
+  <h3>Common hash modes (<code>-m</code>)</h3>
+  <p><code>0</code>=MD5 · <code>100</code>=SHA-1 · <code>1400</code>=SHA-256 · <code>1700</code>=SHA-512 · <code>1000</code>=NTLM · <code>500</code>=md5crypt · <code>1800</code>=sha512crypt · <code>3200</code>=bcrypt · <code>13600</code>=WinZip · <code>17200</code>=PKZIP</p>
+
+  <h3>Commands you will actually type</h3>
+  <span class="cmd">hashcat --version</span>
+  <span class="cmd">hashcat --help | less      # grep for your mode</span>
+  <span class="cmd">hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt</span>
+  <span class="cmd">hashcat -m 1400 -a 0 target.hash rockyou.txt -r /usr/share/hashcat/rules/best64.rule</span>
+  <span class="cmd">hashcat -m 1400 target.hash --show        # print cached cracks</span>
+  <span class="cmd">hashcat -m 1400 target.hash --restore</span>
+  <span class="cmd">hashcat -m 1400 target.hash --potfile-path=~/.hashcat.pot</span>
+  <p>Status keys while running: <b>s</b>=status, <b>p</b>=pause, <b>r</b>=resume, <b>q</b>=quit.</p>
+
+  <h2>7 · Part B — crack <code>target.hash</code> and open the vault</h2>
+  <ol>
+    <li><b>Identify.</b> <code>cat ~/practical3c/crack/target.hash</code> → 64 hex, no <code>$</code> → raw SHA-256, mode 1400.</li>
+    <li><b>Straight pass (smoke test).</b>
+      <span class="cmd">cd ~/practical3c/crack
+hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt</span></li>
+    <li><b>Rules</b> (hint says you need them — medium tier):
+      <span class="cmd">hashcat -m 1400 -a 0 target.hash /usr/share/wordlists/rockyou.txt \
+    -r /usr/share/hashcat/rules/best64.rule</span></li>
+    <li>If <b>Status: Exhausted</b>, swap rule file:
+      <span class="cmd">ls /usr/share/hashcat/rules/</span>
+      Good next picks: <code>rockyou-30000.rule</code>, <code>d3ad0ne.rule</code>, <code>dive.rule</code>, <code>T0XlC.rule</code>.</li>
+    <li><b>Show the plaintext.</b> <code>hashcat -m 1400 target.hash --show</code> → prints <code>&lt;hash&gt;:&lt;password&gt;</code>.
+        That password is <span class="pill">B1</span>.</li>
+    <li><b>Open the vault.</b> <code>unzip -P 'THE_PASSWORD' vault.zip</code> (quote in case of symbols).</li>
+    <li><code>cat token.txt</code> → grab the 16-hex <b>FORENSICS LAB TOKEN</b>. That is <span class="pill">B2</span>.</li>
+  </ol>
+  <p class="tip">If <code>unzip -P</code> fails with "incorrect password", run <code>--show</code> again — don't retype from memory.</p>
+</section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page">
+  <div class="hdr"><h1>John the Ripper · troubleshooting</h1><span class="sub">page 4 / 6</span></div>
+
+  <h2>8 · John the Ripper (alternative to hashcat)</h2>
+
+  <h3>Basic flow</h3>
+  <span class="cmd">john --list=formats | grep -i sha256</span>
+  <span class="cmd">john --format=raw-sha256 --wordlist=/usr/share/wordlists/rockyou.txt target.hash</span>
+  <span class="cmd">john --format=raw-sha256 --wordlist=rockyou.txt --rules=Best64 target.hash</span>
+  <span class="cmd">john --show --format=raw-sha256 target.hash</span>
+  <span class="cmd">john --status      # or   john --restore</span>
+  <span class="cmd">rm ~/.john/john.pot    # reset session</span>
+
+  <h3>Common john formats</h3>
+  <p><code>raw-md5</code> · <code>raw-sha1</code> · <code>raw-sha256</code> · <code>raw-sha512</code> · <code>nt</code> · <code>md5crypt</code> · <code>sha512crypt</code> · <code>bcrypt</code> · <code>zip</code> · <code>pkzip</code> · <code>rar5</code> · <code>7z</code></p>
+
+  <h3>Zip → john hash</h3>
+  <span class="cmd">zip2john vault.zip > vault.hash</span>
+  <span class="cmd">john --wordlist=rockyou.txt vault.hash</span>
+  <span class="cmd">john --show vault.hash</span>
+
+  <h2>9 · Showing already-cracked hashes (hint #3)</h2>
+  <p>Both tools keep a <b>potfile</b> that caches every crack. Re-running against the same hash hits the cache; you may see "All hashes found in potfile". To <b>display</b> what is cached:</p>
+  <ul>
+    <li>hashcat: <code>hashcat -m &lt;mode&gt; &lt;hashfile&gt; --show</code></li>
+    <li>john: <code>john --show --format=&lt;fmt&gt; &lt;hashfile&gt;</code></li>
+    <li>Potfile paths: <code>~/.local/share/hashcat/hashcat.potfile</code>, <code>~/.john/john.pot</code>.</li>
+    <li>Start over: delete the potfile, or pass <code>--potfile-disable</code> to hashcat.</li>
+  </ul>
+
+  <h2>10 · Troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td class="key">Status: Exhausted</td><td>Bigger rule file; try <code>-a 6/-a 7</code> hybrid; different wordlist.</td></tr>
+    <tr><td class="key">Separator unmatched</td><td>Stray CRLFs/whitespace. <code>dos2unix target.hash</code>.</td></tr>
+    <tr><td class="key">No hashes loaded</td><td>Wrong <code>-m</code>. Re-check length / prefix.</td></tr>
+    <tr><td class="key">Token length exception</td><td>Crypt string got truncated. Make sure the full line is in the file.</td></tr>
+    <tr><td class="key">Already cracked</td><td><code>--show</code> prints it; or delete potfile to re-run.</td></tr>
+    <tr><td>GPU 0% util, CPU pegged</td><td>CPU-only build; try <code>-D 2</code> for GPU or install OpenCL.</td></tr>
+    <tr><td class="key">incorrect password (unzip)</td><td>Re-copy from <code>--show</code> — shell may eat <code>$</code> or <code>!</code>. Single-quote it.</td></tr>
+    <tr><td class="key">bad CRC after unzip</td><td>Wrong password that happened to decrypt the header.</td></tr>
+  </table>
+
+  <h2>11 · Rockyou + rules — the daily driver</h2>
+  <ul>
+    <li><code>/usr/share/wordlists/rockyou.txt</code> ≈ 14 M lines, sorted by real-world frequency.</li>
+    <li>If gzipped: <code>sudo gunzip /usr/share/wordlists/rockyou.txt.gz</code>.</li>
+    <li><code>best64.rule</code> (~64 transforms) is the standard fast rule set.</li>
+    <li><code>wc -l rockyou.txt</code> to size it; <code>head rockyou.txt</code> to confirm plaintext.</li>
+  </ul>
+</section>
+
+<!-- ================= PAGE 5 ================= -->
+<section class="page">
+  <div class="hdr"><h1>Concepts the practical loves to quiz</h1><span class="sub">page 5 / 6</span></div>
+
+  <h2>12 · Hash function properties</h2>
+  <ul>
+    <li><b>Pre-image resistance:</b> given <i>h</i>, hard to find <i>m</i> with <i>H(m)=h</i>.</li>
+    <li><b>Second pre-image resistance:</b> given <i>m₁</i>, hard to find <i>m₂</i> ≠ <i>m₁</i> with <i>H(m₁)=H(m₂)</i>.</li>
+    <li><b>Collision resistance:</b> hard to find <i>any</i> <i>m₁ ≠ m₂</i> with <i>H(m₁)=H(m₂)</i>.</li>
+    <li><b>Deterministic</b>, <b>fixed-size output</b>, <b>avalanche effect</b>.</li>
+    <li><b>Broken</b> for collisions: MD5, SHA-1. Fine for passwords only when wrapped in a KDF.</li>
+  </ul>
+
+  <h2>13 · Password storage done right</h2>
+  <ul>
+    <li><b>Never</b> store plaintext.</li>
+    <li><b>Never</b> use raw MD5/SHA-1/SHA-256 for passwords — too fast on GPUs.</li>
+    <li>Use a <b>password-hashing KDF</b>: bcrypt, scrypt, Argon2id, PBKDF2.</li>
+    <li>Each stored record: <code>algo $ cost $ salt $ hash</code>.</li>
+    <li>Tune cost so one guess takes ~250 ms on your server.</li>
+    <li>Add a <b>pepper</b> (server-side secret) if you can keep it secret.</li>
+  </ul>
+
+  <h2>14 · Attack taxonomy</h2>
+  <table>
+    <tr><th>Attack</th><th>What it does</th></tr>
+    <tr><td>Brute force</td><td>Try every candidate in a keyspace. Mask attack is the targeted form.</td></tr>
+    <tr><td>Dictionary</td><td>Try words from a wordlist. Rockyou + rules dominates.</td></tr>
+    <tr><td>Rule-based</td><td>Mutate wordlist words (append digits, leet-speak, capitalize).</td></tr>
+    <tr><td>Hybrid</td><td>Wordlist + mask or mask + wordlist.</td></tr>
+    <tr><td>Rainbow table</td><td>Precomputed hash → plaintext tables. <b>Beaten by salt.</b></td></tr>
+    <tr><td>Credential stuffing</td><td>Reuse leaked <code>user:pass</code> pairs on another site.</td></tr>
+    <tr><td>Online guessing</td><td>Rate-limited at the login endpoint.</td></tr>
+    <tr><td>Offline guessing</td><td>Attacker has the hash file; limited only by GPU budget.</td></tr>
+  </table>
+
+  <h2>15 · Why a KDF beats a plain hash</h2>
+  <ol>
+    <li><b>Slow.</b> Deliberately expensive per guess (iterations, memory).</li>
+    <li><b>Salted.</b> Stops precomputation and shared-work attacks.</li>
+    <li><b>Tunable.</b> Raise cost over time without changing the schema.</li>
+    <li><b>Memory-hard</b> (scrypt / Argon2) ruins GPU/ASIC speed advantages.</li>
+  </ol>
+
+  <h2>16 · Vocabulary quick hits</h2>
+  <ul>
+    <li><b>Entropy</b> (bits): log₂(keyspace). An 8-char lowercase password = log₂(26⁸) ≈ 37.6 bits.</li>
+    <li><b>Keyspace:</b> total candidates in a mask / brute force.</li>
+    <li><b>Potfile:</b> cache of <code>hash:plaintext</code> pairs for hashcat and john.</li>
+    <li><b>HMAC:</b> keyed hash, used for integrity — not for password storage directly.</li>
+    <li><b>MAC:</b> Message Authentication Code — authenticity, not confidentiality.</li>
+  </ul>
+</section>
+
+<!-- ================= PAGE 6 ================= -->
+<section class="page">
+  <div class="hdr"><h1>Archives · checklist · answer skeleton</h1><span class="sub">page 6 / 6</span></div>
+
+  <h2>17 · Encrypted archive recipes (hint #5)</h2>
+  <h3>ZIP (classic PKZIP or AES)</h3>
+  <ul>
+    <li>Inspect without extracting: <code>unzip -l vault.zip</code></li>
+    <li>Check encryption: <code>unzip -v vault.zip</code> (look for "encrypted" or <code>*</code> flag)</li>
+    <li>Try a password: <code>unzip -P 'PASSWORD' vault.zip</code> (quote to protect $ ! &amp;)</li>
+    <li>Extract to subdir: <code>unzip -P 'PWD' vault.zip -d out/</code></li>
+    <li>Make hashcat/john hash: <code>zip2john vault.zip &gt; vault.hash</code></li>
+    <li>Mode numbers: <code>-m 17200</code> PKZIP, <code>-m 13600</code> WinZip (AES).</li>
+  </ul>
+
+  <h3>Other archives, in case</h3>
+  <ul>
+    <li>7-zip: <code>7z x -p'PWD' vault.7z</code> · <code>7z2john vault.7z &gt; vault.hash</code> (<code>-m 11600</code>)</li>
+    <li>RAR5: <code>unrar x -p'PWD' vault.rar</code> · <code>rar2john</code> (<code>-m 13000</code>)</li>
+    <li>PDF: <code>pdf2john.pl vault.pdf</code> (<code>-m 10500</code>+)</li>
+    <li>Office: <code>office2john.py secret.docx</code> (<code>-m 9400</code>+)</li>
+  </ul>
+
+  <h2>18 · Pre-flight checklist for Oct 27</h2>
+  <ul>
+    <li>☐ SSH works: <code>ssh saravanakumar.vi@10.201.8.150</code></li>
+    <li>☐ <code>cd ~/practical3c &amp;&amp; ls</code> — see <code>answers.txt</code>, <code>crack/</code>, <code>evidence/</code>.</li>
+    <li>☐ Confirm tools: <code>which hashcat john unzip zip2john</code></li>
+    <li>☐ Confirm wordlist: <code>ls -lh /usr/share/wordlists/rockyou.txt</code></li>
+    <li>☐ Confirm rules: <code>ls /usr/share/hashcat/rules/best64.rule</code></li>
+    <li>☐ GPU vs CPU: <code>hashcat -I</code> (prints devices). Expect CPU-only on a classroom VM.</li>
+    <li>☐ Edit <code>answers.txt</code> with <code>nano</code> or <code>vim</code>; keep the <code>Qx:</code> prefix on each line.</li>
+  </ul>
+
+  <h2>19 · Answer skeleton (fill as you go)</h2>
+  <table>
+    <tr><th>Line</th><th>What goes there</th></tr>
+    <tr><td class="key">Q1:</td><td>filename of the raw MD5 (32 hex)</td></tr>
+    <tr><td class="key">Q2:</td><td>three salted filenames, space-separated</td></tr>
+    <tr><td class="key">Q3_cost:</td><td>cost factor (or work factor)</td></tr>
+    <tr><td class="key">Q3_direction:</td><td>slower</td></tr>
+    <tr><td class="key">Q4:</td><td>bcrypt sample filename</td></tr>
+    <tr><td class="key">Q5:</td><td>six filenames, fastest → slowest</td></tr>
+    <tr><td class="key">Q6:</td><td>1400</td></tr>
+    <tr><td class="key">B1:</td><td>plaintext password from <code>--show</code></td></tr>
+    <tr><td class="key">B2:</td><td>16 hex chars from <code>token.txt</code></td></tr>
+  </table>
+
+  <h2>20 · If you panic — 60-second recovery</h2>
+  <ol>
+    <li>Breathe. <code>cat questions.txt</code> again.</li>
+    <li><code>cat evidence/sample-0?</code> — count hex, look for <code>$</code>.</li>
+    <li>Part B: <code>hashcat -m 1400 target.hash --show</code>. If it prints the password, go straight to <code>unzip -P</code>.</li>
+    <li>Hashcat exhausted? Swap rules: <code>-r /usr/share/hashcat/rules/d3ad0ne.rule</code> or <code>dive.rule</code>.</li>
+    <li>Still stuck? Try john: <code>john --format=raw-sha256 --wordlist=rockyou.txt --rules=Jumbo target.hash</code>.</li>
+  </ol>
+
+  <footer>Good luck. Trust the triage, not the panic. — Vignesh · CY2550 F26</footer>
+</section>
+
+</body>
+</html>

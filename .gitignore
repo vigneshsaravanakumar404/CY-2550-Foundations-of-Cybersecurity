@@ -65,12 +65,15 @@ private-keys-v1.d/
 # Password cracking (P3) — wordlists are enormous, and cracked output is
 # effectively a pile of plaintext passwords.
 wordlists/
+wordlist.txt
 rockyou*
 *.pot
 *.potfile
 john.log
 hashcat.potfile
 cracked*
+*cracked*
+*.pid
 
 # Digital forensics (P5) — disk and memory images
 *.dd
@@ -99,3 +102,8 @@ desktop.ini
 *~
 .vscode/
 .idea/
+
+# Cheat sheets: keep only the usable PDF in the repo, not export copies
+practicals/*.docx
+practicals/*.html
+exams/quiz1-crypto/cheatsheet.html
