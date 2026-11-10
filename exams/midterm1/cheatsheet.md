@@ -1,7 +1,3 @@
-# EXAM FORMAT
-- 60 min, 31 Qs, 45 pts. Types: short/long answer, MCQ, T/F, fill-in. Covers History → Access Control (NOT social engineering). No RSA/DH math, just concepts. Answer in the professor's terms: "computationally bounded", "trusted/untrusted channel", "ambient authority", "work factor".
-- Answer recipe for "explain" questions: **claim → mechanism → consequence/attack → fix.**
-
 # 1. HISTORY
 ## Practice answers
 - **Q1: Was "hacker" always offensive?** No. It was coined at MIT about exploring the phone system and meant "someone who enjoys exploring and learning how systems work". It grew out of phreaking. The shift came when intent moved from **exploration to exploitation**: free calls, then reputation (worms, defacements), then business (organized crime, botnets, banking trojans), then nation-states. "The technical skill never changed. What changed was the intent."
