@@ -12,11 +12,12 @@ coursework of any kind. Two goals, in this order:
 2. The student can reproduce it **unaided**. Proctored practicals are 30% of
    the grade, so understanding beats speed.
 
-The reference for tone and rigor is `notes/example-chats/p0-ubuntu-setup-chat.jsonl`
-(the P0 Surface/WSL setup). Skim it once if you have not seen it: note how it
-checks the real machine before advising, splits "mine vs yours", diagnoses root
-causes instead of retrying, verifies before building on top, and closes with a
-table plus "things worth your attention".
+The reference for tone and rigor is the P0 Surface/WSL setup session (its
+outcome is recorded in `SETUP.md` and `Notes/vm-setup.md`). That session
+checked the real machine before advising, split "mine vs yours" clearly,
+diagnosed root causes instead of retrying (the `REGDB_E_CLASSNOTREG` WSL
+failure), verified each step before building on top of it, and closed with a
+summary table plus "things worth your attention". Work the same way.
 
 ## Adapt to the kind of work
 
@@ -41,8 +42,9 @@ extensively" means in practice (`CLAUDE.md`).
   rule). Projects use `P<N> <name>`; for homeworks use `HW<N> <name>`, for CTFs
   `CTF <name>`, and for practical prep `Practical<N> prep`.
 - Read the repo context that already exists: `CLAUDE.md`, `SETUP.md`,
-  `notes/vm-setup.md`, the matching `projects/` or `project<N>/` folder, and the
-  latest `notes/chapter-*.ipynb`. Do not re-ask for anything recorded there.
+  `Notes/vm-setup.md`, the matching item folder (`Projects/P0N-<name>/`,
+  `Practicals/PR0N-<name>/`, `CTF/<name>/`, ...), and the latest
+  `Notes/chapter-*.ipynb`. Do not re-ask for anything recorded there.
 - For hands-on work, figure out **which machine you are on** (desktop PC with the VirtualBox VM,
   or the Surface with WSL2 Ubuntu 26.04) by checking, not assuming:
   `hostname`, arch, `wsl -l -v`. The steps differ per machine.
@@ -97,7 +99,7 @@ waiting for them to report back:
   Keep non-screenshot setup commands outside that frame.
 - **Save pasted screenshots yourself.** When the student pastes a screenshot in
   chat, copy it from the session's `images/` temp folder to the deliverable
-  name (e.g. `project2/screenshotN.png`), check it with `file`, and confirm.
+  name (e.g. `Projects/P02-cryptography/screenshots/screenshotN.png`), check it with `file`, and confirm.
 - **WSL commands are pasted into one persistent Ubuntu window**, not run with the
   app's ▶ button (that opens a new *PowerShell* tab each time). Say so when a
   step must run in Ubuntu, and warn when a passphrase prompt could swallow
@@ -145,9 +147,9 @@ Rules for choosing and framing screenshots:
 - **Never** capture passwords, tokens, keys, or recovery codes. If a secret is on
   screen, tell them to crop or retake.
 - Number them in order. Suggested location: `<assignment-folder>/screenshots/`
-  (e.g. `project1/`, `hw2/`, `ctf/<name>/`), compiled into
-  `<assignment-folder>/<assignment>-screenshots.pdf` at the end (the same
-  pattern as `project0/project0-screenshots.pdf`).
+  (e.g. `Projects/P01-bandit/`, `CTF/<name>/`), compiled into
+  `<assignment-folder>/submission/<assignment>-screenshots.pdf` at the end (the
+  same pattern as `Projects/P00-bicycle-world/submission/project0-screenshots.pdf`).
 - Filenames use the assignment tag: `p1-03-...png`, `hw2-01-...png`,
   `ctf-<name>-02-...png`.
 - If the work has no evidence to capture (pure written homework), skip this
@@ -176,8 +178,8 @@ Teach as you go, but briefly:
 Close with a **Practical drill** section:
 
 - A compact command cheat sheet for what was used (command → what it does),
-  matching the table style of `notes/chapter-00-unix-basics.ipynb`. Offer to add
-  it as a new chapter notebook in `notes/`.
+  matching the table style of `Notes/chapter-00-unix-basics.ipynb`. Offer to add
+  it as a new chapter notebook in `Notes/`.
 - 3 to 5 **"do it without me"** tasks that repeat the core techniques on fresh
   inputs, with no answers shown until the student asks.
 - Offer a quick quiz if they want one.

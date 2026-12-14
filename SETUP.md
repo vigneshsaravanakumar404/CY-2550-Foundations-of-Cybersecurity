@@ -1,13 +1,14 @@
 # SETUP.md — reproducing this environment on any machine
 
 Read this first if you are an assistant opening this repo on a new computer.
-It is the portable counterpart to `notes/vm-setup.md`, which records what was
+It is the portable counterpart to `Notes/vm-setup.md`, which records what was
 done on one specific desktop.
 
 ## What is and isn't in this repo
 
-Tracked: notes, project write-ups, scripts, configs. Everything here is small —
-the largest tracked file is a few KB.
+Tracked: notes, lecture slides, project write-ups, scripts, configs. The
+largest tracked files are the course-provided P3 wordlist (~48 MB) and a few
+lecture slide decks (up to ~19 MB); everything else is small.
 
 **Deliberately absent** (see `.gitignore`), because these are multi-GB or
 secret, and must be re-obtained locally on each machine:
@@ -62,7 +63,7 @@ will not boot on an ARM host. Options, best first:
 
 **This was actually executed** on the Surface (Snapdragon X, Windows 11 Home
 ARM64) — option 1 was unavailable on Home, so option 2 is the live setup. See
-`notes/vm-setup.md` for that host's log.
+`Notes/vm-setup.md` for that host's log.
 
 #### Gotcha: `REGDB_E_CLASSNOTREG` on a fresh ARM64 machine
 
