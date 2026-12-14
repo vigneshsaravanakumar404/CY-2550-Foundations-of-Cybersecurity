@@ -8,7 +8,7 @@
 **Professors:** Sakib Miazi (m.miazi@northeastern.edu), Meserve 308 ·
 Hsiao An (Justin) Wang (hs.wang@northeastern.edu), Meserve 303 A
 **Schedule:** Tue 11:45 AM–1:25 PM & Thu 2:50 PM–4:30 PM @ EXP 203
-**Head TAs:** Elise Brodsky, Audrey Fruean
+**Head TAs:** (names omitted from the public copy)
 **Forums:** Piazza (announcements, Miazi) · Discord (shared, project Q&A) —
 post project questions in the `course-related-questions` Discord forum.
 
