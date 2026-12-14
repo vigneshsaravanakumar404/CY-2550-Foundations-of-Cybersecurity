@@ -1,10 +1,15 @@
 # CY 2550: Foundations of Cybersecurity
 
 <div align="center">
-  <img src="image.png" width="500" style="background-color: white;">
+  <img src="assets/banner.png" width="500" style="background-color: white;">
   <br><br>
   <h2>Foundations of Cybersecurity</h2>
   <p><strong>4 Credit Hours | Khoury College of Computer Science</strong></p>
+
+  ![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)
+  ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+  ![Linux](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)
+  ![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white)
 </div>
 
 ## 📚 Course Overview
@@ -13,72 +18,61 @@
 
 ## 📋 Course Details
 
-| Category                    | Information |
-| :-------------------------- | :---------- |
-| **Semester**                | Fall 2026 |
-| **Grade Earned**            | In Progress |
-| **Programming Language**    | Bash, Python |
-| **Development Environment** | Ubuntu VM (VirtualBox), Gradescope |
-| **Instructor**              | Prof. Sakib Miazi / Hsiao An (Justin) Wang |
-| **Meeting Times**           | Tue 11:45–1:25, Thu 2:50–4:30 · EXP 203 |
+| Category | Information |
+| :-- | :-- |
+| **Semester** | Fall 2026 |
+| **Instructors** | Prof. Sakib Miazi, Prof. Hsiao An (Justin) Wang |
+| **Grade Earned** | In progress |
+| **Languages / Tools** | Bash, Python, OpenSSL, GPG, hashcat, CyberChef, Ubuntu VM (VirtualBox), Gradescope |
+| **Textbook** | None required; recommended reading *Ghost in the Wires* and *Countdown to Zero Day* |
 
-## Start here on a new machine
+## ✨ Highlights
 
-**Read [SETUP.md](SETUP.md) first.** It has the platform matrix (Windows
-x86-64, Windows ARM, Apple Silicon, Intel Mac), the exact Ubuntu image and
-SHA256 checksums, the VM creation commands, and the two gotchas that waste the
-most time. The ISO and VM disks are intentionally **not** in this repo — see
-that file for how to re-obtain them.
+- [**P3 Password Cracking**](Projects/P03-password-cracking/): cracked 45 per-student MD5 hashes plus an extra-credit set (SHA-1/256/512, bcrypt) with hashcat, custom wordlists and rules, and replaced insecure storage with bcrypt.
+- [**P2 Cryptography**](Projects/P02-cryptography/): AES ECB vs CBC leakage, HMAC vs plain hashes, GPG signing/encryption and SSH keys, plus a fixed crypto implementation.
+- [**P4 Discretionary Access Control**](Projects/P04-dac/): 15 privilege-escalation levels covering permission bits, setuid, PATH and cron-job hijacking, and sudo rules.
+- [**P6 Social Engineering**](Projects/P06-social-engineering/): elicited fictional personal data from three chatbot "targets" using rapport and pretexting.
+- [**CTF**](CTF/): seven SkillBit/MetaCTF challenge sets and OWASP Juice Shop web exploits (XSS, SQL injection), all for extra credit.
 
-Machine-specific history for the desktop is in
-[notes/vm-setup.md](notes/vm-setup.md); per-project write-ups live under
-`projects/`.
+## 🗂️ Repository Structure
 
-## Layout
+| Folder | Contents |
+| :-- | :-- |
+| [`Syllabus/`](Syllabus/) | Course syllabus (summary and redacted PDF) |
+| [`Lectures/`](Lectures/) | Lecture slides from Canvas (Weeks 1-12, case study) |
+| [`Notes/`](Notes/) | Unix basics notebook and the VM setup log |
+| [`Projects/`](Projects/) | `P00`-`P06`: handout, submission, screenshots and working files for each project |
+| [`Practicals/`](Practicals/) | `PR01`-`PR05`: proctored in-class labs (handouts, cheat sheets, practice files) |
+| [`Quizzes/`](Quizzes/) | `Q01`-`Q03`: quiz notes and summaries |
+| [`Exams/`](Exams/) | Midterm instructions and notes sheet |
+| [`CTF/`](CTF/) | SkillBit challenges `SB00`-`SB06` and Juice Shop I (extra credit) |
+| [`ExtraCredit/`](ExtraCredit/) | In-class phishing exercise |
+| [`SETUP.md`](SETUP.md) | How to rebuild the course VM on any machine (ISOs and VM disks are not tracked) |
 
-| Folder        | Purpose                                                  |
-|---------------|----------------------------------------------------------|
-| `VMs/`        | Virtual machine disks and snapshots (the big consumer)   |
-| `ISOs/`       | Installer images and course-provided `.ova` / `.vmdk`    |
-| `projects/`   | Project 0–8 working dirs and git repos                   |
-| `practicals/` | Practical prep, cheat sheets, command drills             |
-| `notes/`      | Lecture notes                                            |
-| `hw/`         | Homeworks; `hw/skillbit/challenge-NN/` for SkillBit work  |
-| `ctf/`        | Other CTF work                                           |
-| `tools/`      | Portable tools and scripts                               |
-| `exams/`      | Midterm and final (live hacking + pentest report) prep   |
+## 📝 Assignments
 
-## Grade weights (what to prioritize)
-
-- **Practicals / in-class labs — 30%** ← proctored, in person, no makeups
-- Projects — 40% total (P0 2%, P1 2%, P2 4%, P3 5%, P4 5%, P5 5%, P6 6%, P7 6%, P8 5%)
-- Midterm 10% · Final 10% · Quizzes 5% · Participation 5%
-
-Practicals are worth ~3x any single project and test whether you can redo
-project techniques on new problems, unaided. Optimize for retention.
-
-## Hard rules
-
-- No late work without emailing the professor **before** the deadline.
-- Staff stop answering questions 4 hours before a deadline (8 PM).
-- Gradescope autograder is strict about paths, filenames, and capitalization.
-  Wait for the score to appear before closing the tab.
-
-## Host machine notes (primary desktop)
-
-- AMD Ryzen 5 3600X (6c/12t), 16 GB RAM, virtualization enabled in firmware.
-- Docker Desktop uses a WSL2 backend, so Hyper-V is active. This degrades
-  VirtualBox to a slower backend — a deliberate, reversible tradeoff.
-  Rollback command in [SETUP.md](SETUP.md).
-- Keep VM disks on E: or D: (1.68 TB free), never C: (~128 GB free).
-
-## Current state
-
-- VirtualBox 7.2.16 installed; default machine folder points into `VMs/`.
-- VM `cy2550-ubuntu`: Ubuntu (64-bit), 4096 MB RAM, 2 vCPU, 40 GB dynamic VDI, NAT.
-- Ubuntu 26.04.1 desktop ISO in `ISOs/` (untracked).
-- Remaining: install Ubuntu in the VM (interactive — you pick the
-  username/password), and rename the GitHub repo to `cy2550`.
+| Item | Topic | Folder |
+| :-- | :-- | :-- |
+| System Setup | Ubuntu VM, GitHub | [P00-system-setup](Projects/P00-system-setup/) |
+| Project 0: Bicycle World | Linux shell basics, git | [P00-bicycle-world](Projects/P00-bicycle-world/) |
+| Project 1: Bandit Game | Linux CLI wargame, ssh, scp | [P01-bandit](Projects/P01-bandit/) |
+| Project 2: Cryptography | OpenSSL, HMAC, GPG, SSH keys | [P02-cryptography](Projects/P02-cryptography/) |
+| Project 3: Password Cracking | hashcat, salting, bcrypt | [P03-password-cracking](Projects/P03-password-cracking/) |
+| Project 4: Discretionary Access Control | Unix permissions, privilege escalation | [P04-dac](Projects/P04-dac/) |
+| Project 5: Exploits Challenge | Web exploits | in progress (due 2026-12-13) |
+| Project 6: Social Engineering | Elicitation, pretexting | [P06-social-engineering](Projects/P06-social-engineering/) |
+| Practical 1 | Linux | [PR01-linux](Practicals/PR01-linux/) |
+| Practical 2 | Cryptography | [PR02-cryptography](Practicals/PR02-cryptography/) |
+| Practical 3 | Password cracking | [PR03-password-cracking](Practicals/PR03-password-cracking/) |
+| Practical 4 | Access control | [PR04-access-control](Practicals/PR04-access-control/) |
+| Practical 5 | Email forensics | [PR05-email-forensics](Practicals/PR05-email-forensics/) |
+| Quiz 1 | Cryptography | [Q01-cryptography](Quizzes/Q01-cryptography/) |
+| Quiz 2 | Authentication | [Q02-authentication](Quizzes/Q02-authentication/) |
+| Quiz 3 | Social engineering | [Q03-social-engineering](Quizzes/Q03-social-engineering/) |
+| Midterm | History through access control | [Midterm](Exams/Midterm/) |
+| SkillBit #0-#6 | CTF challenges | [CTF/](CTF/) |
+| Juice Shop I | Web exploits | [JuiceShop-I](CTF/JuiceShop-I/) |
+| In-Class Exercise: Phishing | Social engineering | [phishing-exercise](ExtraCredit/phishing-exercise/) |
 
 ---
 
