@@ -1,11 +1,11 @@
 # CLAUDE.md — CY2550 working rules
 
-Project-local rules for Claude Code in `<repo-root>`. Do not apply these to
+Project-local rules for Claude Code in this repo. Do not apply these to
 other projects.
 
 ## Git commit discipline (standing rule)
 
-This drive is a private GitHub repo. Keep it continuously up to date with clean,
+This repo is a GitHub repo. Keep it continuously up to date with clean,
 descriptive history:
 
 1. **At every major milestone** within an assignment — a working exploit, a
@@ -27,7 +27,16 @@ Commit message format:
       P3 Password cracking: COMPLETE — all hashes cracked, writeup submitted
 
 Non-project work uses the same shape with its own tag: `HW<N>` for homeworks,
-`CTF` for CTF challenges, `Practical<N>` for practical prep.
+`CTF` for CTF challenges, `Practical<N>` for practical prep, `Repo` for
+repository-wide maintenance (layout, docs).
+
+## Repo layout
+
+Items live in capitalized top-level folders: `Projects/P0N-<name>/`,
+`Practicals/PR0N-<name>/`, `Quizzes/Q0N-<name>/`, `Exams/`, `CTF/` (SkillBit and
+Juice Shop extra credit), `Lectures/`, `Notes/`, `Syllabus/`. Each item folder
+holds a `README.md` plus `handout/`, `submission/`, `screenshots/` and `work/`
+subfolders as needed.
 
 **Authorship (standing rule):** this repo
 (`vigneshsaravanakumar404/CY-2550-Foundations-of-Cybersecurity`) is Vignesh's
@@ -58,5 +67,5 @@ help write and debug assignment code here. Prioritize the user understanding
 the solution — practicals (30% of the grade) are proctored and test whether the
 techniques can be reproduced unaided.
 
-See `notes/syllabus.md` for the archived syllabus (the outdated AI clause is
+See `Syllabus/syllabus.md` for the archived syllabus (the outdated AI clause is
 annotated inline).

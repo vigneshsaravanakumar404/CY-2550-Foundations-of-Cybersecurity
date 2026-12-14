@@ -2,13 +2,9 @@
 # Large VM / OS images — never commit these. GitHub rejects files over 100 MB
 # and soft-warns at 50 MB; a single Ubuntu ISO is ~6 GB.
 # ---------------------------------------------------------------------------
-# Ignore the *contents* (not the dirs themselves) so .gitkeep can survive.
-# Git cannot re-include a file whose parent directory is excluded, which is
-# why these are `VMs/*` and not `VMs/`.
-VMs/*
-ISOs/*
-!VMs/.gitkeep
-!ISOs/.gitkeep
+# VMs/ and ISOs/ are local-only folders (see SETUP.md); nothing in them is tracked.
+VMs/
+ISOs/
 *.iso
 *.ova
 *.ovf
@@ -73,6 +69,8 @@ john.log
 hashcat.potfile
 cracked*
 *cracked*
+*passes*
+known_passes.txt
 *.pid
 
 # Digital forensics (P5) — disk and memory images
@@ -104,6 +102,12 @@ desktop.ini
 .idea/
 
 # Cheat sheets: keep only the usable PDF in the repo, not export copies
-practicals/*.docx
-practicals/*.html
-exams/quiz1-crypto/cheatsheet.html
+Practicals/*/*.docx
+Practicals/*/*.html
+!Practicals/PR03-password-cracking/cheatsheet.html
+Quizzes/Q01-cryptography/cheatsheet.html
+
+# Claude Code local settings
+.claude/settings.local.json
+.playwright-mcp/
+.ipynb_checkpoints/
