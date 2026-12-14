@@ -31,3 +31,6 @@ Makefile text eol=lf
 *.bin binary
 *.gpg binary
 *.sig binary
+*.eml binary
+*.pptx binary
+*.docx binary
