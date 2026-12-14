@@ -39,3 +39,5 @@ Each page: title, accepted answer, then process. Screenshot names: `sb2-c1-NN-<w
 ## Submission
 
 `sb2-screenshots.pdf` (2 pages, built by `make_pdf.py` from `screenshots/`).
+
+**Topics:** IEEE-754 floats, Base64 · Canvas text: [`handout.md`](handout.md)

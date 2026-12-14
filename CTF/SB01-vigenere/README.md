@@ -38,3 +38,5 @@ Screenshot names: `sb1-c1-NN-<what>.png`, `sb1-c2-NN-<what>.png`.
 ## Submission
 
 `sb1-screenshots.pdf` (2 pages, built by `make_pdf.py` from `screenshots/`).
+
+**Topics:** Vigenere known-plaintext attack, ROT ciphers · Canvas text: [`handout.md`](handout.md)

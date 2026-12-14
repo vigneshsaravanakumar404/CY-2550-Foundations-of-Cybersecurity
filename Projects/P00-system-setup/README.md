@@ -1,4 +1,5 @@
 # Project 0 — System Setup (VM + GitHub)
+**Due:** 2026-09-11 (not graded) · **Topics:** VirtualBox, Ubuntu VM, GitHub, SSH
 
 Canvas assignment: **System Setup** (no due date listed on Canvas, but the
 handout says *"You are expected to have finished installing Ubuntu Linux by
@@ -72,3 +73,11 @@ VBoxManage storageattach "$NAME" --storagectl IDE --port 1 --device 0 \
    lets you redo a project from scratch when drilling for practicals.
 3. Confirm the basics the course expects: `ssh`, `scp`, `ps`, `kill`, `tar`,
    and an editor (`vim` or `emacs`).
+
+
+| File | What it is |
+|---|---|
+| [`handout.md`](handout.md) | Canvas "System Setup" handout |
+| [`handout/figure-1.png`](handout/figure-1.png) | Figure from the handout |
+
+The portable setup guide is [`SETUP.md`](../../SETUP.md); the per-machine log is [`Notes/vm-setup.md`](../../Notes/vm-setup.md).
