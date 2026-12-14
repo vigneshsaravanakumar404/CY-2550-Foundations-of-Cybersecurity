@@ -1,0 +1,33 @@
+category,item,score,out_of,percent,weight,source,folder
+Projects,P0 Bicycle World (autograder),75,75,100.0,2%,Gradescope,Projects/P00-bicycle-world
+Projects,P0 Bicycle World (PDF/images),25,25,100.0,2%,Gradescope,Projects/P00-bicycle-world
+Projects,P1 Bandit Game (autograder),70,70,100.0,4%,Gradescope,Projects/P01-bandit
+Projects,P1 Bandit Game (PDF/images),30,30,100.0,4%,Gradescope,Projects/P01-bandit
+Projects,P2 Cryptography (autograder),20,20,100.0,9%,Gradescope,Projects/P02-cryptography
+Projects,P2 Cryptography (PDF),100,80,125.0,9%,Gradescope,Projects/P02-cryptography
+Projects,P3 Password Cracking (autograder),50,50,100.0,6%,Gradescope,Projects/P03-password-cracking
+Projects,P3 Password Cracking (written),60,60,100.0,6%,Gradescope,Projects/P03-password-cracking
+Projects,P4 Discretionary Access Control (autograder),75,75,100.0,7%,Canvas,Projects/P04-dac
+Projects,P4 Discretionary Access Control (PDF/images),150,150,100.0,7%,Canvas,Projects/P04-dac
+Projects,P5 Exploits Challenge (autograder),,100,,9%,pending,
+Projects,P5 Exploits Challenge (PDF/images),,75,,9%,pending,
+Projects,P6 Social Engineering,46,42,109.5,8%,Canvas,Projects/P06-social-engineering
+Practicals,Practical 1 (Linux),8.9,9,98.9,30%,Canvas,Practicals/PR01-linux
+Practicals,Practical 2 (Cryptography),16,13,123.1,30%,Canvas,Practicals/PR02-cryptography
+Practicals,Practical 3 (Password cracking),14,13,107.7,30%,Canvas,Practicals/PR03-password-cracking
+Practicals,Practical 4 (Access control),17,13,130.8,30%,Canvas,Practicals/PR04-access-control
+Practicals,Practical 5 (Email forensics),0,13,0.0,30%,Canvas,Practicals/PR05-email-forensics
+Quizzes,Quiz 1: Cryptography,9,9,100.0,5%,Canvas,Quizzes/Q01-cryptography
+Quizzes,Quiz 2: Authentication,7,9,77.8,5%,Canvas,Quizzes/Q02-authentication
+Quizzes,Quiz 3: Social Engineering,12.33,13,94.8,5%,Canvas,Quizzes/Q03-social-engineering
+Exams,Midterm,32.5,42,77.4,10%,Canvas,Exams/Midterm
+Exams,Final,,,,10%,pending,
+Extra Credit,In-Class Exercise: Phishing,0,10,0.0,0%,Canvas,ExtraCredit/phishing-exercise
+Extra Credit,SkillBit #0,20,20,100.0,0%,Canvas,CTF/SB00-stacked-logs-hidden-files
+Extra Credit,SkillBit #1,20,20,100.0,0%,Canvas,CTF/SB01-vigenere
+Extra Credit,SkillBit #2,20,20,100.0,0%,Canvas,CTF/SB02-floating-base64-candy
+Extra Credit,SkillBit #3,20,20,100.0,0%,Canvas,CTF/SB03-lost-luggage-spotlight
+Extra Credit,SkillBit #4,20,20,100.0,0%,Canvas,CTF/SB04-1040-gift-hunt
+Extra Credit,SkillBit #5,20,20,100.0,0%,Canvas,CTF/SB05-where-was-it-shell-game
+Extra Credit,SkillBit #6,20,20,100.0,0%,Canvas,CTF/SB06-port-authority-rm-rf-flag
+Extra Credit,Juice Shop I,15,15,100.0,0%,Canvas,CTF/JuiceShop-I

@@ -53,3 +53,5 @@ Screenshot names: `sb0-c1-NN-<what>.png` (Stacked Logs), `sb0-c2-NN-<what>.png` 
 `sb0-screenshots.pdf` (2 pages, built by `make_pdf.py` from `screenshots/`).
 
 ## Learnings
+
+**Score:** 20/20 · **Topics:** Log analysis, hidden files · Canvas text: [`handout.md`](handout.md)
