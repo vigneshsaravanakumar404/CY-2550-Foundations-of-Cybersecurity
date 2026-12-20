@@ -22,7 +22,7 @@
 | :-- | :-- |
 | **Semester** | Fall 2026 |
 | **Instructors** | Prof. Sakib Miazi, Prof. Hsiao An (Justin) Wang |
-| **Grade Earned** | In progress |
+| **Grade Earned** | A |
 | **Languages / Tools** | Bash, Python, OpenSSL, GPG, hashcat, CyberChef, Ubuntu VM (VirtualBox), Gradescope |
 | **Textbook** | None required; recommended reading *Ghost in the Wires* and *Countdown to Zero Day* |
 
